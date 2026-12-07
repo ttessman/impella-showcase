@@ -5,15 +5,6 @@
 @import "../components/UI/Button/variants/IconButton.css";
 @import "../components/UI/Card/Card.css";
 @import "../components/UI/Checklist/Checklist.css";
-@import "../components/UI/ContentStudio/BlockList.css";
-@import "../components/UI/ContentStudio/ContentStudioLayout.css";
-@import "../components/UI/ContentStudio/EditorFeedback.css";
-@import "../components/UI/ContentStudio/JsonInspector.css";
-@import "../components/UI/ContentStudio/MobilePreview.css";
-@import "../components/UI/ContentStudio/PageComposer.css";
-@import "../components/UI/ContentStudio/StudioIsland.css";
-@import "../components/UI/ContentStudio/StudioToolbar.css";
-@import "../components/UI/ContentStudio/StudioWorkspace.css";
 @import "../components/UI/Dialog/Dialog.css";
 @import "../components/UI/Dialog/variants/ChecklistDialog.css";
 @import "../components/UI/Dialog/variants/ImageDialog.css";

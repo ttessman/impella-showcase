@@ -12,7 +12,7 @@ function Example(args: ExampleArgs) {
   return <SectionDropdown {...args} open={open} onOpenChange={onOpenChange} />;
 }
 const meta = {
-  title: "UI/Popover/Dropdown/SectionDropdown",
+  title: "Shared/UI/Popover/Dropdown/SectionDropdown",
   component: Example,
   parameters: {
     componentPath: "src/components/UI/Popover/variants/SectionDropdown.tsx",

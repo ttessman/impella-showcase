@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button } from "../../../src/components/UI/Button/Button";
 const meta = {
-  title: "UI/Button",
+  title: "Shared/UI/Button",
   component: Button,
   parameters: { componentPath: "src/components/UI/Button/Button.tsx" },
   args: { variant: "secondary", children: "Continue", size: "default" },

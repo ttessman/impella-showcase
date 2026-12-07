@@ -12,7 +12,10 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "noUnusedLocals": true,
-    "noUnusedParameters": true
+    "noUnusedParameters": true,
+    "paths": {
+      "@site": ["./sites/impella/site.config.ts"]
+    }
   },
   "include": [
     "src",
@@ -20,6 +23,8 @@
     "playwright.config.ts",
     "tests",
     "stories",
-    ".storybook"
+    ".storybook",
+    "sites",
+    "tooling/**/*.ts"
   ]
 }

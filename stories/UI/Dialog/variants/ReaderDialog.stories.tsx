@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ReaderDialog } from "../../../../src/components/UI/Dialog/variants/ReaderDialog";
 import { reader } from "../../../support/fixtures";
 const meta = {
-  title: "UI/Dialog/ReaderDialog",
+  title: "Shared/UI/Dialog/ReaderDialog",
   component: ReaderDialog,
   parameters: {
     componentPath: "src/components/UI/Dialog/variants/ReaderDialog.tsx",

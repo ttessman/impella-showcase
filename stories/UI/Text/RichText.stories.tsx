@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { RichText } from "../../../src/components/UI/Text/RichText";
 const meta = {
-  title: "UI/Text/RichText",
+  title: "Shared/UI/Text/RichText",
   component: RichText,
   parameters: { componentPath: "src/components/UI/Text/RichText.tsx" },
   args: {

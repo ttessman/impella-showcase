@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { ActionDropdown } from "../../../../src/components/UI/Popover/variants/ActionDropdown";
 const meta = {
-  title: "UI/Popover/Dropdown/ActionDropdown",
+  title: "Shared/UI/Popover/Dropdown/ActionDropdown",
   component: ActionDropdown,
   parameters: {
     componentPath: "src/components/UI/Popover/variants/ActionDropdown.tsx",

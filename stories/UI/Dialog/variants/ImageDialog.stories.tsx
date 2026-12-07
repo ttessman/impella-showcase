@@ -19,7 +19,7 @@ function Example(args: ExampleArgs) {
   );
 }
 const meta = {
-  title: "UI/Dialog/ImageDialog",
+  title: "Shared/UI/Dialog/ImageDialog",
   component: Example,
   parameters: {
     componentPath: "src/components/UI/Dialog/variants/ImageDialog.tsx",

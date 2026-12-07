@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CmsExample } from "../../../support/CmsExample";
 import { nodeOf } from "../../../support/fixtures";
 const meta = {
-  title: "CMS/Bundles/Hero",
+  title: "Shared/CMS/Bundles/Hero",
   component: CmsExample,
   parameters: {
     componentPath: "src/components/CMS/bundles/HeroBundle/HeroBundle.tsx",
@@ -34,7 +34,10 @@ export const Background: Story = {
       metadata: {
         ...nodeOf("hero").metadata,
         variant: "background",
-        background: { src: "/assets/demo/field-notes.svg", position: "center" },
+        background: {
+          src: "/assets/shared/demo/field-notes.svg",
+          position: "center",
+        },
       },
     },
   },

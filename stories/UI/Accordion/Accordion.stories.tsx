@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Accordion } from "../../../src/components/UI/Accordion/Accordion";
 const meta = {
-  title: "UI/Accordion",
+  title: "Shared/UI/Accordion",
   component: Accordion,
   parameters: { componentPath: "src/components/UI/Accordion/Accordion.tsx" },
   args: {

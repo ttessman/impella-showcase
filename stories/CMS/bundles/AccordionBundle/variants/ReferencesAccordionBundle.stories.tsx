@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CmsExample } from "../../../../support/CmsExample";
 import { nodeOf } from "../../../../support/fixtures";
 const meta = {
-  title: "CMS/Bundles/Accordion/ReferencesAccordion",
+  title: "Shared/CMS/Bundles/Accordion/ReferencesAccordion",
   component: CmsExample,
   parameters: {
     componentPath:

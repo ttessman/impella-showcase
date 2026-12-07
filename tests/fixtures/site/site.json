@@ -1,0 +1,7 @@
+{
+  "id": "fixture",
+  "basePath": "/field-notes-fixture/",
+  "assets": ["assets/shared", "assets/sites/fixture/brand/favicon.svg"],
+  "favicon": "/assets/sites/fixture/brand/favicon.svg",
+  "themeColor": "#12395d"
+}

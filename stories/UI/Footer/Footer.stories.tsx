@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Footer } from "../../../src/components/UI/Footer/Footer";
 const meta = {
-  title: "UI/Footer",
+  title: "Shared/UI/Footer",
   component: Footer,
   parameters: { componentPath: "src/components/UI/Footer/Footer.tsx" },
   args: {

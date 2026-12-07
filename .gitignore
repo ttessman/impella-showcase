@@ -14,3 +14,5 @@ playwright-report/
 
 # Generated component library
 storybook-static/
+
+.storybook-public/

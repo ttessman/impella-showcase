@@ -7,6 +7,8 @@ import { createServer } from "vite";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const server = await createServer({
   root,
+  cacheDir: `${root}node_modules/.vite/verify-cms`,
+  optimizeDeps: { noDiscovery: true, include: [] },
   server: { middlewareMode: true, hmr: false, ws: false },
   appType: "custom",
   logLevel: "error",
@@ -29,13 +31,13 @@ try {
   );
   const original = JSON.parse(
     await readFile(
-      new URL("../src/content/impella.json", import.meta.url),
+      new URL("../sites/impella/page.json", import.meta.url),
       "utf8",
     ),
   );
   const fixture = JSON.parse(
     await readFile(
-      new URL("../tests/fixtures/second-case-study.json", import.meta.url),
+      new URL("../tests/fixtures/site/page.json", import.meta.url),
       "utf8",
     ),
   );
@@ -224,7 +226,7 @@ try {
   const backgroundHero = backgroundDoc.content[1].content[0];
   backgroundHero.metadata.variant = "background";
   backgroundHero.metadata.background = {
-    src: "/assets/production/apple-home.webp",
+    src: "/assets/sites/impella/production/apple-home.webp",
     position: "top",
   };
   const backgroundHtml = renderDocument(parseDocument(backgroundDoc));
@@ -245,7 +247,9 @@ try {
     (h) => (h.metadata.variant = "background"),
     (h) => (h.metadata.background = { src: "javascript:alert(1)" }),
     (h) =>
-      (h.metadata.background = { src: "/assets/documentation/private.png" }),
+      (h.metadata.background = {
+        src: "/assets/sites/impella/documentation/private.png",
+      }),
     (h) => (h.metadata.aside_variant = "full-bleed"),
     (h) => (h.metadata.aside_padding = "unsupported"),
     (h) => h.metadata.aside.push(clone(h.metadata.content[0])),

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { SectionFields } from "../../../../src/components/CMS/bundles/LayoutBundle/SectionFields";
 import { parsePage } from "../../../../src/utils/studio";
-import sample from "../../../../src/content/studio.json";
+import sample from "../../../support/studio.json" with { type: "json" };
 const initial = parsePage(JSON.stringify(sample)).content.find(
   (node) => node.bundle === "section",
 )!;
@@ -16,7 +16,7 @@ function Example() {
   ) : null;
 }
 const meta = {
-  title: "CMS/Bundles/Layout/Section/Fields",
+  title: "Shared/CMS/Bundles/Layout/Section/Fields",
   parameters: {
     componentPath: "src/components/CMS/bundles/LayoutBundle/SectionFields.tsx",
   },

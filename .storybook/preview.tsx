@@ -1,6 +1,14 @@
 import type { Preview } from "@storybook/react-vite";
 import { PreviewFrame } from "../stories/support/PreviewFrame";
 import "../src/styles/index.css";
+import type { SiteDefinition } from "../src/utils/site";
+const sites = Object.values(
+  import.meta.glob<SiteDefinition>("../sites/*/site.config.ts", {
+    eager: true,
+    import: "default",
+  }),
+);
+import.meta.glob("../sites/*/styles.css", { eager: true });
 const preview: Preview = {
   tags: ["autodocs"],
   globalTypes: {
@@ -15,48 +23,60 @@ const preview: Preview = {
   },
   initialGlobals: { theme: "light" },
   decorators: [
-    (Story, context) => (
-      <PreviewFrame theme={context.globals.theme}>
-        <Story />
-      </PreviewFrame>
-    ),
+    (Story, context) => {
+      const site = sites.find((site) => site.id === context.parameters.siteId);
+      return (
+        <PreviewFrame
+          theme={context.globals.theme}
+          site={site?.id ?? "shared"}
+          bundles={site?.bundles}
+        >
+          <Story />
+        </PreviewFrame>
+      );
+    },
   ],
   parameters: {
     layout: "fullscreen",
     options: {
       storySort: {
         order: [
-          "UI",
+          "Shared",
           [
-            "Accordion",
-            ["Docs", "Default", "ReferencesAccordion"],
-            "Button",
+            "UI",
             [
-              "Docs",
-              "Default",
-              "Primary",
-              "Text",
-              "Small",
-              "Large",
-              "Disabled",
-              "Navigation",
-              "External Navigation",
-              "IconButton",
+              "Accordion",
+              ["Docs", "Default", "ReferencesAccordion"],
+              "Button",
+              [
+                "Docs",
+                "Default",
+                "Primary",
+                "Text",
+                "Small",
+                "Large",
+                "Disabled",
+                "Navigation",
+                "External Navigation",
+                "IconButton",
+              ],
+              "Dialog",
+              [
+                "Docs",
+                "Default",
+                "Small",
+                "Large",
+                "ImageDialog",
+                "ReaderDialog",
+                "ChecklistDialog",
+              ],
+              "*",
             ],
-            "Dialog",
-            [
-              "Docs",
-              "Default",
-              "Small",
-              "Large",
-              "ImageDialog",
-              "ReaderDialog",
-              "ChecklistDialog",
-            ],
-            "*",
+            "CMS",
+            ["Bundles", "Renderers"],
           ],
-          "CMS",
-          ["Bundles", "Renderers"],
+          "Sites",
+          ["*", ["UI", "CMS"]],
         ],
       },
     },

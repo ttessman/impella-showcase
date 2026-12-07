@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Page } from "../../../src/components/UI/Layout/Page";
 const meta = {
-  title: "UI/Layout/Page",
+  title: "Shared/UI/Layout/Page",
   component: Page,
   parameters: { componentPath: "src/components/UI/Layout/Page.tsx" },
   args: {

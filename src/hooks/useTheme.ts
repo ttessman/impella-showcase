@@ -10,7 +10,9 @@ export function useTheme() {
     function sync() {
       let saved: string | null = null;
       try {
-        saved = localStorage.getItem("site-theme");
+        saved = localStorage.getItem(
+          `site-theme:${document.documentElement.dataset.site ?? "shared"}`,
+        );
       } catch {
         /* Storage may be blocked. */
       }
@@ -34,7 +36,10 @@ export function useTheme() {
   function toggle() {
     const next = theme === "dark" ? "light" : "dark";
     try {
-      localStorage.setItem("site-theme", next);
+      localStorage.setItem(
+        `site-theme:${document.documentElement.dataset.site ?? "shared"}`,
+        next,
+      );
     } catch {
       /* The current tab still changes. */
     }

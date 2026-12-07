@@ -1,12 +1,17 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile, access } from "node:fs/promises";
 import { URL, fileURLToPath } from "node:url";
 import { env } from "node:process";
 import { createServer } from "vite";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const output = new URL("../dist/", import.meta.url);
+const output = new URL(
+  `../${env.SITE_OUTPUT ?? "dist/impella-showcase"}/`,
+  import.meta.url,
+);
 const server = await createServer({
   root,
+  cacheDir: `${root}node_modules/.vite/prerender`,
+  optimizeDeps: { noDiscovery: true, include: [] },
   server: { middlewareMode: true, hmr: false, ws: false },
   appType: "custom",
   logLevel: "error",
@@ -14,12 +19,15 @@ const server = await createServer({
 try {
   const {
     renderPage,
+    buildAssetPaths,
     buildMetadata,
     buildReaderText,
     buildAgentIndex,
     resolveSiteUrl,
   } = await server.ssrLoadModule("/src/entry-server.ts");
   const siteUrl = resolveSiteUrl(env.SITE_URL);
+  for (const asset of buildAssetPaths())
+    await access(new URL(asset.slice(1), output));
   const index = new URL("index.html", output);
   const template = await readFile(index, "utf8");
   if (

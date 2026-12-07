@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Select } from "../../../src/components/UI/Input/Select";
 const meta = {
-  title: "UI/Input/Select",
+  title: "Shared/UI/Input/Select",
   component: Select,
   parameters: { componentPath: "src/components/UI/Input/Select.tsx" },
   args: {

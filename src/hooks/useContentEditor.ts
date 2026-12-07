@@ -62,8 +62,8 @@ function makeBundle(bundle: StudioBundleName): StudioBundle {
 }
 
 import { useRef, useState } from "react";
-import { bundles } from "../components/UI/ContentStudio/PageComposer";
-import example from "../content/studio.json" with { type: "json" };
+import { bundles } from "../../sites/impella/components/UI/ContentStudio/PageComposer";
+import example from "../../sites/impella/content/studio.json" with { type: "json" };
 /** Return fresh validated state for every editor instance/reset. */
 export function defaultPage() {
   return parsePage(JSON.stringify(example));

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { PreviewPopover } from "../../../src/components/UI/Popover/PreviewPopover";
 const meta = {
-  title: "UI/Popover/PreviewPopover",
+  title: "Shared/UI/Popover/PreviewPopover",
   component: PreviewPopover,
   parameters: {
     componentPath: "src/components/UI/Popover/PreviewPopover.tsx",

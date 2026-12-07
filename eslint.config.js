@@ -15,6 +15,7 @@ export default tseslint.config(
       "test-results",
       "playwright-report",
       "storybook-static",
+      ".storybook-public",
     ],
   },
   js.configs.recommended,
@@ -31,11 +32,15 @@ export default tseslint.config(
     },
   },
   {
-    files: ["stories/**/*.{ts,tsx}", ".storybook/**/*.{ts,tsx}"],
+    files: [
+      "stories/**/*.{ts,tsx}",
+      "sites/*/stories/**/*.{ts,tsx}",
+      ".storybook/**/*.{ts,tsx}",
+    ],
     rules: { "react-refresh/only-export-components": "off" },
   },
   {
-    files: ["src/**/*.tsx"],
+    files: ["src/**/*.tsx", "sites/*/components/**/*.tsx"],
     plugins: {
       local: {
         rules: {
@@ -48,11 +53,14 @@ export default tseslint.config(
     rules: { "local/one-component-per-file": "error" },
   },
   {
-    files: ["src/components/CMS/bundles/**/*Bundle.tsx"],
+    files: [
+      "src/components/CMS/bundles/**/*Bundle.tsx",
+      "sites/*/components/CMS/bundles/**/*Bundle.tsx",
+    ],
     rules: { "local/cms-adapter-boundary": "error" },
   },
   {
-    files: ["src/components/UI/ContentStudio/PageComposer.tsx"],
+    files: ["sites/impella/components/UI/ContentStudio/PageComposer.tsx"],
     rules: {
       "react-refresh/only-export-components": [
         "warn",
@@ -61,15 +69,15 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/components/UI/**/*.tsx"],
+    files: ["src/components/UI/**/*.tsx", "sites/*/components/UI/**/*.tsx"],
     ignores: [
-      "src/components/UI/ContentStudio/**",
+      "sites/impella/components/UI/ContentStudio/**",
       "src/components/UI/CaseStudy/**",
     ],
     rules: { "local/cms-base-boundary": "error" },
   },
   {
-    files: ["src/**/*.{ts,tsx}"],
+    files: ["src/**/*.{ts,tsx}", "sites/*/components/**/*.{ts,tsx}"],
     ignores: ["src/components/UI/Icon/Icon.tsx"],
     rules: {
       "no-restricted-imports": [
@@ -86,13 +94,13 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/components/UI/CaseStudy/CaseStudy.tsx"],
+    files: ["src/components/CMS/renderers/BundleRender.tsx"],
     rules: {
       "react-refresh/only-export-components": [
         "warn",
         {
           allowConstantExport: true,
-          allowExportNames: ["pageDocument", "pageIndex"],
+          allowExportNames: ["sharedBundleNames"],
         },
       ],
     },

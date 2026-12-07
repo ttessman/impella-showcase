@@ -1,4 +1,3 @@
-import { pageIndex } from "../components/UI/CaseStudy/CaseStudy";
 import { documentText, publicLinks } from "./document";
 import type { DocumentIndex } from "../components/CMS/renderers/DocumentRender";
 
@@ -30,8 +29,9 @@ export function resolveSiteUrl(value?: string) {
 }
 
 export function buildMetadata(
-  siteUrl?: string,
-  index: DocumentIndex = pageIndex,
+  siteUrl: string | undefined,
+  index: DocumentIndex,
+  themeColor: string,
 ) {
   const profile = index.page.metadata.identity;
   const work = {
@@ -69,7 +69,7 @@ export function buildMetadata(
     '<meta name="twitter:card" content="summary">',
     `<meta name="twitter:title" content="${escapeHtml(profile.title)}">`,
     `<meta name="twitter:description" content="${escapeHtml(profile.description)}">`,
-    '<meta name="theme-color" content="#12395d">',
+    `<meta name="theme-color" content="${escapeHtml(themeColor)}">`,
     '<link rel="alternate" type="text/plain" href="./case-study.txt" title="Plain-text case study">',
     ...(siteUrl
       ? [
@@ -82,7 +82,7 @@ export function buildMetadata(
   ].join("\n");
 }
 
-export function buildReaderText(index: DocumentIndex = pageIndex) {
+export function buildReaderText(index: DocumentIndex) {
   const siteIdentity = index.page.metadata.identity;
   const caseStudySections = index.sections;
   return (
@@ -102,14 +102,13 @@ export function buildReaderText(index: DocumentIndex = pageIndex) {
       ),
       "## Public product evidence",
       ...publicLinks(index),
-      "Store records describe the broader product and do not prove individual authorship, measured impact or unchanged production code.",
       "## Full narrative",
       documentText(index),
     ].join("\n\n") + "\n"
   );
 }
 
-export function buildAgentIndex(index: DocumentIndex = pageIndex) {
+export function buildAgentIndex(index: DocumentIndex) {
   const profile = index.page.metadata.identity;
   return `# ${profile.title}
 

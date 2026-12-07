@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CmsExample } from "../../../../support/CmsExample";
 import { nodeOf } from "../../../../support/fixtures";
 const meta = {
-  title: "CMS/Bundles/Popover/PreviewPopover/SourceReference",
+  title: "Shared/CMS/Bundles/Popover/PreviewPopover/SourceReference",
   component: CmsExample,
   parameters: {
     componentPath:

@@ -9,23 +9,11 @@ import type {
   NodeOf,
   CmsNode,
 } from "../../src/components/CMS/renderers/ContentViewRender";
-import data from "../../src/content/impella.json";
-import { defaultPage } from "../../src/hooks/useContentEditor";
+import data from "./page.json" with { type: "json" };
 import { checklistDefinition } from "../../src/components/CMS/bundles/ChecklistBundle/checklistDefinition";
 const authored = parseDocument(structuredClone(data));
-const main = authored.content.find(
-  (node) => node.bundle === "group" && node.metadata.element === "main",
-);
-// Add the studio-only references bundle to the valid host document for adapter stories.
-if (main && Array.isArray(main.content))
-  main.content.push(
-    defaultPage().content.find(
-      (node) => node.bundle === "references_accordion",
-    )!,
-  );
 export const document = parseDocument(authored);
 export const documentIndex = indexDocument(document);
-export const studioPage = defaultPage();
 export function nodeOf<B extends BundleName>(bundle: B): NodeOf<B> {
   let found: CmsNode | undefined;
   walkContent(document, (node) => {
@@ -35,7 +23,7 @@ export function nodeOf<B extends BundleName>(bundle: B): NodeOf<B> {
   return structuredClone(found) as NodeOf<B>;
 }
 export const image = {
-  src: "./assets/demo/field-notes.svg",
+  src: "./assets/shared/demo/field-notes.svg",
   alt: "Fictional field journal mountains",
   width: 800,
   height: 480,

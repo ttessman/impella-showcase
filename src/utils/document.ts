@@ -188,7 +188,7 @@ const metadata: Record<BundleName, Record<string, Field>> = {
     component_library: optional({
       enabled: "boolean",
       label: "string",
-      href: ["./storybook/", "/storybook/"],
+      href: ["./storybook/", "../storybook/", "/storybook/"],
     }),
   },
   group: {
@@ -460,7 +460,7 @@ export function parseDocument(input: unknown): PageDocument {
         if (
           !/^\/assets\/[\w./-]+$/.test(src) ||
           src.includes("..") ||
-          src.startsWith("/assets/documentation/")
+          /(?:^|\/)documentation\//.test(src)
         )
           fail(
             path,
@@ -533,7 +533,7 @@ export function parseDocument(input: unknown): PageDocument {
       if (!current.metadata.alt.trim())
         fail(current.id, "media requires alternative text");
       if (
-        current.metadata.src.startsWith("/assets/documentation/") &&
+        /(?:^|\/)documentation\//.test(current.metadata.src) &&
         current.metadata.provenance !== "approved-original-documentation"
       )
         fail(current.id, "documentation asset requires publication permission");

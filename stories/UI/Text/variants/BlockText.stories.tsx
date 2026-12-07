@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { BlockText } from "../../../../src/components/UI/Text/variants/BlockText";
 const meta = {
-  title: "UI/Text/BlockText",
+  title: "Shared/UI/Text/BlockText",
   component: BlockText,
   parameters: {
     componentPath: "src/components/UI/Text/variants/BlockText.tsx",

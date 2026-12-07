@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CmsExample } from "../../../support/CmsExample";
 import { nodeOf } from "../../../support/fixtures";
 const meta = {
-  title: "CMS/Bundles/Layout/Grid",
+  title: "Shared/CMS/Bundles/Layout/Grid",
   component: CmsExample,
   parameters: {
     componentPath: "src/components/CMS/bundles/LayoutBundle/GridBundle.tsx",

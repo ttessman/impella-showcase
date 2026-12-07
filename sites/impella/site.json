@@ -1,0 +1,12 @@
+{
+  "id": "impella",
+  "basePath": "/impella-showcase/",
+  "assets": [
+    "assets/shared",
+    "assets/sites/impella/production",
+    "assets/sites/impella/documentation/article_diagram_screenshot.png",
+    "assets/sites/impella/brand"
+  ],
+  "favicon": "/assets/sites/impella/brand/favicon.svg",
+  "themeColor": "#12395d"
+}

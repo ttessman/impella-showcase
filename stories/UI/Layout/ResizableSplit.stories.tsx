@@ -15,7 +15,7 @@ function Example(args: ExampleArgs) {
   );
 }
 const meta = {
-  title: "UI/Layout/ResizableSplit",
+  title: "Shared/UI/Layout/ResizableSplit",
   component: Example,
   parameters: { componentPath: "src/components/UI/Layout/ResizableSplit.tsx" },
   args: {

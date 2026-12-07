@@ -1,3 +1,4 @@
+import { useBundleRegistry } from "../../../hooks/useBundleRegistry";
 import type { ComponentType } from "react";
 import type { BundleName, CmsNode, NodeOf } from "./ContentViewRender";
 import { PageBundle } from "../bundles/LayoutBundle/PageBundle";
@@ -22,7 +23,6 @@ import { CodeBundle } from "../bundles/CodeBundle/CodeBundle";
 import { SourceReferenceBundle } from "../bundles/PopoverBundle/variants/SourceReferenceBundle";
 import { ChecklistBundle } from "../bundles/ChecklistBundle/ChecklistBundle";
 import { ReferencesAccordionBundle } from "../bundles/AccordionBundle/variants/ReferencesAccordionBundle";
-import { ContentStudioBundle } from "../bundles/ContentStudioBundle/ContentStudioBundle";
 
 type DataBundle =
   | "checklist_group"
@@ -30,7 +30,7 @@ type DataBundle =
   | "checklist_option"
   | "checklist_rule"
   | "checklist_outcome";
-type ViewBundle = Exclude<BundleName, DataBundle>;
+type ViewBundle = Exclude<BundleName, DataBundle | "content_studio">;
 const dataBundles: ReadonlySet<BundleName> = new Set([
   "checklist_group",
   "checklist_question",
@@ -62,15 +62,14 @@ const bundleRegistry: Registry = {
   source_reference: SourceReferenceBundle,
   checklist: ChecklistBundle,
   references_accordion: ReferencesAccordionBundle,
-  content_studio: ContentStudioBundle,
 };
 /** Registered components share one recursive envelope; external JSON is validated before dispatch. */
 export function BundleRender({ block }: { block: CmsNode }) {
+  const extensions = useBundleRegistry();
   // The registry is checked per bundle above; this erases only the lookup's union correlation.
   if (dataBundles.has(block.bundle)) return null;
-  const Component = bundleRegistry[
-    block.bundle as ViewBundle
-  ] as ComponentType<{
+  const Component = (extensions[block.bundle] ??
+    bundleRegistry[block.bundle as ViewBundle]) as ComponentType<{
     node: CmsNode;
   }>;
   return Component ? (
@@ -79,3 +78,8 @@ export function BundleRender({ block }: { block: CmsNode }) {
     <p role="status">This block is not supported by this renderer.</p>
   );
 }
+
+export const sharedBundleNames: ReadonlySet<BundleName> = new Set([
+  ...(Object.keys(bundleRegistry) as ViewBundle[]),
+  ...dataBundles,
+]);

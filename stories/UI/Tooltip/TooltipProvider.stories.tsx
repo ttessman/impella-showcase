@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Tooltip } from "../../../src/components/UI/Tooltip/Tooltip";
 import { TooltipProvider } from "../../../src/components/UI/Tooltip/TooltipProvider";
 const meta = {
-  title: "UI/Tooltip/TooltipProvider",
+  title: "Shared/UI/Tooltip/TooltipProvider",
   component: TooltipProvider,
   parameters: {
     componentPath: "src/components/UI/Tooltip/TooltipProvider.tsx",

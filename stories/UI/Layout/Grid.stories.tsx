@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Grid } from "../../../src/components/UI/Layout/Grid";
 const meta = {
-  title: "UI/Layout/Grid",
+  title: "Shared/UI/Layout/Grid",
   component: Grid,
   parameters: { componentPath: "src/components/UI/Layout/Grid.tsx" },
   args: {

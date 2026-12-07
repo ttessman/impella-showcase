@@ -1,0 +1,345 @@
+@import "./components/UI/ContentStudio/BlockList.css";
+@import "./components/UI/ContentStudio/ContentStudioLayout.css";
+@import "./components/UI/ContentStudio/EditorFeedback.css";
+@import "./components/UI/ContentStudio/JsonInspector.css";
+@import "./components/UI/ContentStudio/MobilePreview.css";
+@import "./components/UI/ContentStudio/PageComposer.css";
+@import "./components/UI/ContentStudio/StudioIsland.css";
+@import "./components/UI/ContentStudio/StudioToolbar.css";
+@import "./components/UI/ContentStudio/StudioWorkspace.css";
+
+:where(:root[data-site="impella"]) .hero-band .summary-strip {
+  color: var(--text-on-brand);
+}
+
+:where(:root[data-site="impella"]) .hero-band .hero-detail,
+:where(:root[data-site="impella"]) .hero-band .hero-meta,
+:where(:root[data-site="impella"]) .hero-band .summary-strip span {
+  color: var(--text-on-dark-muted);
+}
+
+:where(:root[data-site="impella"]) .hero-band .hero .primary {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--text-on-brand);
+}
+
+:where(:root[data-site="impella"]) .hero-band .hero .primary:hover {
+  background: var(--surface-section);
+}
+
+:where(:root[data-site="impella"]) .hero-band .hero .text-link {
+  color: var(--text-on-brand);
+}
+
+:where(:root[data-site="impella"]) .hero-band .summary-strip,
+:where(:root[data-site="impella"]) .hero-band .summary-strip > div + div {
+  border-color: var(--border-on-dark);
+}
+
+:where(:root[data-site="impella"]) .hero-band .summary-strip {
+  border-bottom: 0;
+}
+
+:where(:root[data-site="impella"])
+  .hero-band
+  .summary-strip
+  > div
+  > div
+  > p:first-child {
+  margin: 0;
+  font: 10px/1.5 var(--sans);
+  letter-spacing: 0.1em;
+  color: var(--text-on-dark-muted);
+}
+
+:where(:root[data-site="impella"])
+  .hero-band
+  .summary-strip
+  > div
+  > div
+  > p:first-child
+  strong {
+  font-weight: 400;
+}
+
+@media (max-width: 760px) {
+  :where(:root[data-site="impella"]) .hero-band .summary-strip > div > div {
+    display: grid;
+    grid-template-columns: 125px 1fr;
+    gap: var(--space-5);
+    align-items: baseline;
+  }
+}
+
+@media (max-width: 760px) {
+  :where(:root[data-site="impella"]) .hero-band .summary-strip > div {
+    display: block;
+  }
+}
+
+@media (max-width: 760px) {
+  :where(:root[data-site="impella"])
+    .hero-band
+    .summary-strip
+    > div
+    > div
+    > p:first-child {
+    font-size: 9px;
+  }
+}
+
+:where(:root[data-site="impella"]) .decision-grid article {
+  padding: var(--space-7-5);
+  background: var(--surface-code-tab);
+}
+
+:where(:root[data-site="impella"]) .decision-grid article + article {
+  background: var(--brand-surface);
+  color: var(--text-on-brand);
+}
+
+:where(:root[data-site="impella"]) .decision-grid h3 {
+  margin: var(--space-3) 0 var(--space-3-5);
+}
+
+:where(:root[data-site="impella"]) .decision-grid article p:last-child {
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+:where(:root[data-site="impella"]) .source-grid article {
+  padding: var(--space-7);
+}
+
+:where(:root[data-site="impella"]) .source-grid article:nth-child(even) {
+  border-left: 1px solid var(--line);
+}
+
+:where(:root[data-site="impella"]) .source-grid article:nth-child(n + 3) {
+  border-top: 1px solid var(--line);
+}
+
+:where(:root[data-site="impella"]) .source-grid h3 {
+  margin: var(--space-2-5) 0 15px;
+}
+
+:where(:root[data-site="impella"]) .source-grid p {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: var(--space-4-5);
+}
+
+@media (max-width: 760px) {
+  :where(:root[data-site="impella"]) .decision-grid article {
+    padding: 25px;
+  }
+}
+
+@media (max-width: 760px) {
+  :where(:root[data-site="impella"]) .source-grid article:nth-child(even) {
+    border-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  :where(:root[data-site="impella"]) .source-grid article + article {
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 760px) {
+  :where(:root[data-site="impella"]) .source-grid article {
+    padding: var(--space-6);
+  }
+}
+
+:where(:root[data-site="impella"]) .compact-flow-figure .diagram-label {
+  margin-bottom: var(--space-3-5);
+}
+
+:where(:root[data-site="impella"]) .dialog-header-actions .icon-button {
+  padding: 0;
+  width: 36px;
+  height: 36px;
+  flex-basis: 36px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+:where(:root[data-site="impella"]) .original-article-notes .anatomy-figure {
+  margin: var(--space-6) 0;
+  padding: var(--space-5);
+  background: var(--paper);
+}
+
+:where(:root[data-site="impella"]) .original-article-notes .anatomy-grid {
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+@media (min-width: 1101px) {
+  :where(:root[data-site="impella"]) .original-article-notes .anatomy-figure {
+    padding: var(--space-7);
+  }
+}
+
+:where(:root[data-site="impella"]) .navigation-evidence figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3-5);
+  text-align: center;
+}
+
+:where(:root[data-site="impella"]) .navigation-evidence .image-dialog-trigger {
+  max-width: 210px;
+}
+
+:where(:root[data-site="impella"]) .navigation-evidence img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+}
+
+:where(:root[data-site="impella"]) .navigation-evidence h3 {
+  margin: 0 0 var(--space-3);
+  font-size: 19px;
+}
+
+:where(:root[data-site="impella"]) .navigation-evidence > div {
+  display: flex;
+  flex-direction: column;
+}
+
+:where(:root[data-site="impella"]) .navigation-evidence > div > p {
+  margin: 0 0 var(--space-5);
+  font-size: 14px;
+}
+
+:where(:root[data-site="impella"]) .navigation-evidence > div > .card {
+  margin-top: auto;
+}
+
+:where(:root[data-site="impella"]) .navigation-evidence .text-link {
+  display: inline-block;
+  margin: 0;
+}
+
+@media (max-width: 650px) {
+  :where(:root[data-site="impella"]) .navigation-evidence h3 {
+    font-size: 15px;
+  }
+}
+
+:where(:root[data-site="impella"]) .author-pane .citation-controls label {
+  flex: 1 1 110px;
+  margin: 0;
+}
+
+:where(:root[data-site="impella"]) .json-actions .primary {
+  background: var(--brand-surface);
+  color: var(--text-on-brand);
+  border-color: var(--ink);
+}
+
+:where(:root[data-site="impella"]) .json-actions .primary:hover {
+  background: var(--accent-hover);
+}
+
+:where(:root[data-site="impella"]) .compose-dialog .workspace-icon-button {
+  width: 32px;
+  height: 32px;
+  flex-basis: 32px;
+}
+
+@media (max-width: 650px) {
+  :where(:root[data-site="impella"])
+    .mobile-workspace
+    .output-split
+    > .split-handle {
+    display: none;
+  }
+}
+
+:where(:root[data-site="impella"]) .dialog-surface.compose-dialog {
+  overflow: hidden;
+  margin: 0;
+}
+
+:where(:root[data-site="impella"])
+  .public-evidence-list
+  .public-evidence-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5) var(--space-4);
+  margin-top: var(--space-2-5);
+  font-size: 11px;
+  color: var(--ink);
+}
+
+:where(:root[data-site="impella"]) .tool-experiences h3 {
+  font-size: 18px;
+  margin-bottom: var(--space-3);
+}
+
+:where(:root[data-site="impella"]) .tool-experiences p {
+  font-size: 13px;
+}
+
+:where(:root[data-site="impella"]) .tool-flow-figure .diagram-label {
+  margin-bottom: var(--space-4);
+}
+
+:where(:root[data-site="impella"]) .tool-example .evidence-screenshot img {
+  max-height: 400px;
+}
+
+@media (max-width: 400px) {
+  :where(:root[data-site="impella"]) .tool-example .evidence-screenshot {
+    max-width: 200px;
+    margin-inline: auto;
+  }
+}
+
+:where(:root[data-site="impella"]) .tool-description .tool-flow-figure {
+  padding: var(--space-3-5);
+}
+
+:where(:root[data-site="impella"]) .tool-description .tool-flow li {
+  grid-template-columns: 1fr;
+  gap: var(--space-0-5);
+}
+
+:where(:root[data-site="impella"]) .checklist-dialog .checklist-showcase {
+  margin-top: 0;
+}
+
+@media (max-width: 650px) {
+  :where(:root[data-site="impella"]) .checklist-dialog .checklist-showcase {
+    padding: var(--space-4);
+  }
+}
+
+@media (max-width: 600px) {
+  :where(:root[data-site="impella"]) .case-study-reader .dialog-heading h3 {
+    font-size: 12px;
+  }
+}
+
+@media print {
+  :where(:root[data-site="impella"]) .case-study-reader .dialog-header,
+  :where(:root[data-site="impella"]) .case-study-reader .dialog-footer {
+    display: none;
+  }
+}
+
+@media print {
+  :where(:root[data-site="impella"]) .case-study-reader .dialog-body {
+    overflow: visible;
+    display: block;
+    padding: 0;
+  }
+}

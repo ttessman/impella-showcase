@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-site="%SITE_ID%">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +7,9 @@
       (() => {
         let theme;
         try {
-          theme = localStorage.getItem("site-theme");
+          theme = localStorage.getItem(
+            `site-theme:${document.documentElement.dataset.site}`,
+          );
         } catch {}
         document.documentElement.dataset.theme =
           theme === "light" || theme === "dark"
@@ -18,14 +20,9 @@
       })();
     </script>
     <!-- portfolio:metadata -->
-    <meta
-      name="description"
-      content="Tyler Tessmann’s original Impella work: React Native CMS rendering, calculators, Okta sign-in frontend, favorites and authoring workflows."
-    />
-    <meta name="author" content="Tyler Tessmann" />
-    <title>Impella modernization — Tyler Tessmann, frontend engineer</title>
+    <title>Showcase</title>
     <!-- /portfolio:metadata -->
-    <link rel="icon" href="./assets/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="%SITE_FAVICON%" type="image/svg+xml" />
   </head>
   <body>
     <div id="root"></div>

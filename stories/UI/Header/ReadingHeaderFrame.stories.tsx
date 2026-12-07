@@ -8,7 +8,7 @@ function Example(args: ExampleArgs) {
   return <ReadingHeaderFrame {...args} ref={ref} />;
 }
 const meta = {
-  title: "UI/Header/ReadingHeader/Frame",
+  title: "Shared/UI/Header/ReadingHeader/Frame",
   component: Example,
   parameters: {
     componentPath: "src/components/UI/Header/ReadingHeaderFrame.tsx",

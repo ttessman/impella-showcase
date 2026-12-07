@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CmsExample } from "../../../../support/CmsExample";
 import { nodeOf } from "../../../../support/fixtures";
 const meta = {
-  title: "CMS/Bundles/Text/BlockText",
+  title: "Shared/CMS/Bundles/Text/BlockText",
   component: CmsExample,
   parameters: {
     componentPath:

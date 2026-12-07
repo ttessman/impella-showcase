@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { IconButton } from "../../../../src/components/UI/Button/variants/IconButton";
 import { Icon } from "../../../../src/components/UI/Icon/Icon";
 const meta = {
-  title: "UI/Button/IconButton",
+  title: "Shared/UI/Button/IconButton",
   component: IconButton,
   parameters: {
     componentPath: "src/components/UI/Button/variants/IconButton.tsx",

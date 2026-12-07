@@ -1,0 +1,1065 @@
+{
+  "id": "field-notes",
+  "bundle": "page",
+  "metadata": {
+    "schema_version": 1,
+    "title": "Field notes",
+    "identity": {
+      "title": "Field notes",
+      "description": "Fictional examples for the shared component library.",
+      "author": "Example author",
+      "role": "Independent component examples.",
+      "team": "Fictional creative journal.",
+      "boundaries": "No production content.",
+      "reconstruction": "Independently authored demonstration."
+    },
+    "navigation": {
+      "overview": {
+        "label": "Start",
+        "target_id": "composition"
+      },
+      "sections_label": "Contents"
+    },
+    "skip_label": "Skip to field notes"
+  },
+  "content": [
+    {
+      "id": "example-33",
+      "bundle": "reading_header",
+      "metadata": {},
+      "content": "FIELD NOTES"
+    },
+    {
+      "id": "example-34",
+      "bundle": "group",
+      "metadata": {
+        "element": "main"
+      },
+      "content": [
+        {
+          "id": "composition",
+          "bundle": "section",
+          "metadata": {
+            "label": "Composition",
+            "navigation": true
+          },
+          "content": [
+            {
+              "id": "example-31",
+              "bundle": "header",
+              "metadata": {},
+              "content": [
+                {
+                  "id": "example-30",
+                  "bundle": "heading",
+                  "metadata": {
+                    "level": 2
+                  },
+                  "content": "An authored experience"
+                }
+              ]
+            },
+            {
+              "id": "example-3",
+              "bundle": "hero",
+              "metadata": {
+                "variant": "split",
+                "aside_padding": "default",
+                "header": {
+                  "eyebrow": "Fictional creative journal",
+                  "title": "Field notes, collected."
+                },
+                "content": [
+                  {
+                    "id": "example-2",
+                    "bundle": "text_block",
+                    "metadata": {},
+                    "content": "A small collection of observations."
+                  }
+                ],
+                "actions": [],
+                "aside": [],
+                "footer": []
+              },
+              "content": []
+            },
+            {
+              "id": "example-4",
+              "bundle": "heading",
+              "metadata": {
+                "level": 3
+              },
+              "content": "A closer look"
+            },
+            {
+              "id": "example-7",
+              "bundle": "text_block",
+              "metadata": {},
+              "content": [
+                {
+                  "id": "example-5",
+                  "bundle": "text",
+                  "metadata": {
+                    "mark": "bold"
+                  },
+                  "content": "An observation "
+                },
+                {
+                  "id": "example-6",
+                  "bundle": "text",
+                  "metadata": {},
+                  "content": "worth keeping."
+                }
+              ]
+            },
+            {
+              "id": "example-image",
+              "bundle": "media",
+              "metadata": {
+                "src": "/assets/shared/demo/field-notes.svg",
+                "alt": "Fictional field journal mountains",
+                "width": 800,
+                "height": 480,
+                "title": "Field notes",
+                "variant": "inline",
+                "dialog": {
+                  "title": "Field notes",
+                  "size": "small"
+                }
+              },
+              "content": []
+            },
+            {
+              "id": "example-8",
+              "bundle": "button",
+              "metadata": {
+                "href": "#composition",
+                "variant": "text"
+              },
+              "content": "Explore the journal"
+            },
+            {
+              "id": "example-14",
+              "bundle": "card",
+              "metadata": {
+                "variant": "outlined"
+              },
+              "content": [
+                {
+                  "id": "example-10",
+                  "bundle": "header",
+                  "metadata": {},
+                  "content": [
+                    {
+                      "id": "example-9",
+                      "bundle": "heading",
+                      "metadata": {
+                        "level": 3
+                      },
+                      "content": "One observation"
+                    }
+                  ]
+                },
+                {
+                  "id": "example-11",
+                  "bundle": "text_block",
+                  "metadata": {},
+                  "content": "A fictional journal entry."
+                },
+                {
+                  "id": "example-13",
+                  "bundle": "footer",
+                  "metadata": {},
+                  "content": [
+                    {
+                      "id": "example-12",
+                      "bundle": "text_block",
+                      "metadata": {},
+                      "content": "Collected today."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "example-17",
+              "bundle": "grid",
+              "metadata": {
+                "variant": "two-column"
+              },
+              "content": [
+                {
+                  "id": "example-15",
+                  "bundle": "text_block",
+                  "metadata": {},
+                  "content": "First column"
+                },
+                {
+                  "id": "example-16",
+                  "bundle": "text_block",
+                  "metadata": {},
+                  "content": "Second column"
+                }
+              ]
+            },
+            {
+              "id": "example-19",
+              "bundle": "figure",
+              "metadata": {
+                "variant": "architecture"
+              },
+              "content": [
+                {
+                  "id": "example-18",
+                  "bundle": "text_block",
+                  "metadata": {},
+                  "content": "A simple content illustration."
+                }
+              ]
+            },
+            {
+              "id": "example-22",
+              "bundle": "list",
+              "metadata": {
+                "ordered": true
+              },
+              "content": [
+                {
+                  "id": "example-21",
+                  "bundle": "list_item",
+                  "metadata": {},
+                  "content": [
+                    {
+                      "id": "example-20",
+                      "bundle": "text_block",
+                      "metadata": {},
+                      "content": "Notice one detail."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "example-24",
+              "bundle": "accordion",
+              "metadata": {
+                "label": "Read the details",
+                "variant": "implementation"
+              },
+              "content": [
+                {
+                  "id": "example-23",
+                  "bundle": "text_block",
+                  "metadata": {},
+                  "content": "A supporting explanation."
+                }
+              ]
+            },
+            {
+              "id": "example-25",
+              "bundle": "code",
+              "metadata": {
+                "language": "typescript",
+                "path": "example/journal.ts",
+                "context": "Fictional example data."
+              },
+              "content": "const journal = { title: \"Field notes\" };"
+            },
+            {
+              "id": "example-27",
+              "bundle": "source_reference",
+              "metadata": {
+                "title": "Example source",
+                "summary": "An independent component illustration.",
+                "disclaimer": "Fictional demonstration."
+              },
+              "content": [
+                {
+                  "id": "example-26",
+                  "bundle": "code",
+                  "metadata": {
+                    "language": "typescript",
+                    "path": "example/compose.ts",
+                    "context": "Maps fictional content."
+                  },
+                  "content": "const titles = blocks.map(block => block.title);"
+                }
+              ]
+            },
+            {
+              "id": "example-29",
+              "bundle": "references_accordion",
+              "metadata": {
+                "label": "Reading notes"
+              },
+              "content": [
+                {
+                  "id": "example-28",
+                  "bundle": "text_block",
+                  "metadata": {},
+                  "content": "Fictional field journal, volume one."
+                }
+              ]
+            },
+            {
+              "id": "creative-checklist",
+              "bundle": "checklist",
+              "metadata": {
+                "presentation": "dialog",
+                "title": "Fictional checklist example",
+                "description": "Explore grouped questions and live conditional creative prompts. An independent, nonclinical demonstration.",
+                "dialog_heading": "Checklist example",
+                "trigger_label": "Try a checklist",
+                "close_label": "Close checklist example",
+                "reset_label": "Start over",
+                "intro_label": "Try the checklist pattern \u00b7 Fictional example",
+                "result_label": "Your mini adventure",
+                "empty_result_label": "Your prompt",
+                "result_region_label": "Creative checklist result",
+                "caption": "Independent, nonclinical web example. Groups contain questions; JSON-authored AND/OR conditions choose the prompt as selections change. First matching rule wins.",
+                "requires_javascript_label": "Enable JavaScript to try the fictional checklist.",
+                "empty_outcome_id": "checklist-empty",
+                "fallback_outcome_id": "checklist-fallback"
+              },
+              "content": [
+                {
+                  "id": "impella-node-1",
+                  "bundle": "heading",
+                  "metadata": {
+                    "level": 3
+                  },
+                  "content": "Pack a tiny adventure."
+                },
+                {
+                  "id": "impella-node-2",
+                  "bundle": "text_block",
+                  "metadata": {},
+                  "content": "A fictional checklist. Choose your kit and watch your creative prompt change."
+                },
+                {
+                  "id": "checklist-group-kit",
+                  "bundle": "checklist_group",
+                  "metadata": {
+                    "label": "Build your field kit"
+                  },
+                  "content": [
+                    {
+                      "id": "checklist-question-supplies",
+                      "bundle": "checklist_question",
+                      "metadata": {
+                        "label": "What\u2019s coming with you?"
+                      },
+                      "content": [
+                        {
+                          "id": "checklist-option-notebook",
+                          "bundle": "checklist_option",
+                          "metadata": {},
+                          "content": "A trusty notebook"
+                        },
+                        {
+                          "id": "checklist-option-pencil",
+                          "bundle": "checklist_option",
+                          "metadata": {},
+                          "content": "A pencil with big plans"
+                        },
+                        {
+                          "id": "checklist-option-camera",
+                          "bundle": "checklist_option",
+                          "metadata": {},
+                          "content": "A camera for tiny discoveries"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "checklist-question-setting",
+                      "bundle": "checklist_question",
+                      "metadata": {
+                        "label": "Where could you explore?"
+                      },
+                      "content": [
+                        {
+                          "id": "checklist-option-outside",
+                          "bundle": "checklist_option",
+                          "metadata": {},
+                          "content": "Somewhere under the sky"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "checklist-rule-0",
+                  "bundle": "checklist_rule",
+                  "metadata": {
+                    "operator": "and",
+                    "selected_ids": [
+                      "checklist-option-notebook",
+                      "checklist-option-pencil",
+                      "checklist-option-camera",
+                      "checklist-option-outside"
+                    ],
+                    "outcome_id": "checklist-outcome-expedition"
+                  },
+                  "content": null
+                },
+                {
+                  "id": "checklist-rule-1",
+                  "bundle": "checklist_rule",
+                  "metadata": {
+                    "operator": "and",
+                    "selected_ids": [
+                      "checklist-option-notebook",
+                      "checklist-option-pencil",
+                      "checklist-option-camera"
+                    ],
+                    "outcome_id": "checklist-outcome-story"
+                  },
+                  "content": null
+                },
+                {
+                  "id": "checklist-rule-2",
+                  "bundle": "checklist_rule",
+                  "metadata": {
+                    "operator": "and",
+                    "selected_ids": [
+                      "checklist-option-notebook",
+                      "checklist-option-pencil",
+                      "checklist-option-outside"
+                    ],
+                    "outcome_id": "checklist-outcome-sky-sketch"
+                  },
+                  "content": null
+                },
+                {
+                  "id": "checklist-rule-3",
+                  "bundle": "checklist_rule",
+                  "metadata": {
+                    "operator": "and",
+                    "selected_ids": [
+                      "checklist-option-notebook",
+                      "checklist-option-camera",
+                      "checklist-option-outside"
+                    ],
+                    "outcome_id": "checklist-outcome-wandering-report"
+                  },
+                  "content": null
+                },
+                {
+                  "id": "checklist-rule-4",
+                  "bundle": "checklist_rule",
+                  "metadata": {
+                    "operator": "and",
+                    "selected_ids": [
+                      "checklist-option-pencil",
+                      "checklist-option-camera",
+                      "checklist-option-outside"
+                    ],
+                    "outcome_id": "checklist-outcome-outdoor-shapes"
+                  },
+                  "content": null
+                },
+                {
+                  "id": "checklist-rule-5",
+                  "bundle": "checklist_rule",
+                  "metadata": {
+                    "operator": "and",
+                    "selected_ids": [
+                      "checklist-option-notebook",
+                      "checklist-option-pencil"
+                    ],
+                    "outcome_id": "checklist-outcome-sketch"
+                  },
+                  "content": null
+                },
+                {
+                  "id": "checklist-rule-6",
+                  "bundle": "checklist_rule",
+                  "metadata": {
+                    "operator": "and",
+                    "selected_ids": [
+                      "checklist-option-notebook",
+                      "checklist-option-camera"
+                    ],
+                    "outcome_id": "checklist-outcome-field-report"
+                  },
+                  "content": null
+                },
+                {
+                  "id": "checklist-rule-7",
+                  "bundle": "checklist_rule",
+                  "metadata": {
+                    "operator": "and",
+                    "selected_ids": [
+                      "checklist-option-pencil",
+                      "checklist-option-camera"
+                    ],
+                    "outcome_id": "checklist-outcome-photo-sketch"
+                  },
+                  "content": null
+                },
+                {
+                  "id": "checklist-rule-8",
+                  "bundle": "checklist_rule",
+                  "metadata": {
+                    "operator": "and",
+                    "selected_ids": [
+                      "checklist-option-notebook",
+                      "checklist-option-outside"
+                    ],
+                    "outcome_id": "checklist-outcome-sky-note"
+                  },
+                  "content": null
+                },
+                {
+                  "id": "checklist-rule-9",
+                  "bundle": "checklist_rule",
+                  "metadata": {
+                    "operator": "and",
+                    "selected_ids": [
+                      "checklist-option-pencil",
+                      "checklist-option-outside"
+                    ],
+                    "outcome_id": "checklist-outcome-fresh-air"
+                  },
+                  "content": null
+                },
+                {
+                  "id": "checklist-rule-10",
+                  "bundle": "checklist_rule",
+                  "metadata": {
+                    "operator": "and",
+                    "selected_ids": [
+                      "checklist-option-camera",
+                      "checklist-option-outside"
+                    ],
+                    "outcome_id": "checklist-outcome-outdoor-color"
+                  },
+                  "content": null
+                },
+                {
+                  "id": "checklist-rule-11",
+                  "bundle": "checklist_rule",
+                  "metadata": {
+                    "operator": "or",
+                    "selected_ids": ["checklist-option-notebook"],
+                    "outcome_id": "checklist-outcome-notice"
+                  },
+                  "content": null
+                },
+                {
+                  "id": "checklist-rule-12",
+                  "bundle": "checklist_rule",
+                  "metadata": {
+                    "operator": "or",
+                    "selected_ids": ["checklist-option-pencil"],
+                    "outcome_id": "checklist-outcome-line"
+                  },
+                  "content": null
+                },
+                {
+                  "id": "checklist-rule-13",
+                  "bundle": "checklist_rule",
+                  "metadata": {
+                    "operator": "or",
+                    "selected_ids": ["checklist-option-camera"],
+                    "outcome_id": "checklist-outcome-color"
+                  },
+                  "content": null
+                },
+                {
+                  "id": "checklist-outcome-expedition",
+                  "bundle": "checklist_outcome",
+                  "metadata": {},
+                  "content": [
+                    {
+                      "id": "impella-node-3",
+                      "bundle": "heading",
+                      "metadata": {
+                        "level": 4
+                      },
+                      "content": "Make a pocket expedition."
+                    },
+                    {
+                      "id": "impella-node-4",
+                      "bundle": "text_block",
+                      "metadata": {},
+                      "content": "Step outside with the whole kit. Photograph a detail, sketch its shape, and give your tiny discovery a story."
+                    },
+                    {
+                      "id": "impella-node-5",
+                      "bundle": "text_block",
+                      "metadata": {
+                        "variant": "rule-note"
+                      },
+                      "content": "Notebook + Pencil + Camera + Outdoor setting \u00b7 AND rule"
+                    }
+                  ]
+                },
+                {
+                  "id": "checklist-outcome-story",
+                  "bundle": "checklist_outcome",
+                  "metadata": {},
+                  "content": [
+                    {
+                      "id": "impella-node-6",
+                      "bundle": "heading",
+                      "metadata": {
+                        "level": 4
+                      },
+                      "content": "Collect a tiny story."
+                    },
+                    {
+                      "id": "impella-node-7",
+                      "bundle": "text_block",
+                      "metadata": {},
+                      "content": "Photograph one ordinary thing, sketch what the camera missed, and write the caption only you could give it."
+                    },
+                    {
+                      "id": "impella-node-8",
+                      "bundle": "text_block",
+                      "metadata": {
+                        "variant": "rule-note"
+                      },
+                      "content": "Notebook + Pencil + Camera \u00b7 AND rule"
+                    }
+                  ]
+                },
+                {
+                  "id": "checklist-outcome-sky-sketch",
+                  "bundle": "checklist_outcome",
+                  "metadata": {},
+                  "content": [
+                    {
+                      "id": "impella-node-9",
+                      "bundle": "heading",
+                      "metadata": {
+                        "level": 4
+                      },
+                      "content": "Sketch under open skies."
+                    },
+                    {
+                      "id": "impella-node-10",
+                      "bundle": "text_block",
+                      "metadata": {},
+                      "content": "Find a comfortable spot outdoors. Let one page collect a shape, a few words, and a little fresh air."
+                    },
+                    {
+                      "id": "impella-node-11",
+                      "bundle": "text_block",
+                      "metadata": {
+                        "variant": "rule-note"
+                      },
+                      "content": "Notebook + Pencil + Outdoor setting \u00b7 AND rule"
+                    }
+                  ]
+                },
+                {
+                  "id": "checklist-outcome-wandering-report",
+                  "bundle": "checklist_outcome",
+                  "metadata": {},
+                  "content": [
+                    {
+                      "id": "impella-node-12",
+                      "bundle": "heading",
+                      "metadata": {
+                        "level": 4
+                      },
+                      "content": "Make a wandering field report."
+                    },
+                    {
+                      "id": "impella-node-13",
+                      "bundle": "text_block",
+                      "metadata": {},
+                      "content": "Take a short walk. Pair one photograph with a notebook observation about the place you found it."
+                    },
+                    {
+                      "id": "impella-node-14",
+                      "bundle": "text_block",
+                      "metadata": {
+                        "variant": "rule-note"
+                      },
+                      "content": "Notebook + Camera + Outdoor setting \u00b7 AND rule"
+                    }
+                  ]
+                },
+                {
+                  "id": "checklist-outcome-outdoor-shapes",
+                  "bundle": "checklist_outcome",
+                  "metadata": {},
+                  "content": [
+                    {
+                      "id": "impella-node-15",
+                      "bundle": "heading",
+                      "metadata": {
+                        "level": 4
+                      },
+                      "content": "Chase a shape outdoors."
+                    },
+                    {
+                      "id": "impella-node-16",
+                      "bundle": "text_block",
+                      "metadata": {},
+                      "content": "Photograph a shape you notice outside, then draw a wonderfully imperfect version beside it."
+                    },
+                    {
+                      "id": "impella-node-17",
+                      "bundle": "text_block",
+                      "metadata": {
+                        "variant": "rule-note"
+                      },
+                      "content": "Pencil + Camera + Outdoor setting \u00b7 AND rule"
+                    }
+                  ]
+                },
+                {
+                  "id": "checklist-outcome-sketch",
+                  "bundle": "checklist_outcome",
+                  "metadata": {},
+                  "content": [
+                    {
+                      "id": "impella-node-18",
+                      "bundle": "heading",
+                      "metadata": {
+                        "level": 4
+                      },
+                      "content": "Sketch something ordinary."
+                    },
+                    {
+                      "id": "impella-node-19",
+                      "bundle": "text_block",
+                      "metadata": {},
+                      "content": "Give a familiar object five minutes of your attention. Its wonky corners count as character."
+                    },
+                    {
+                      "id": "impella-node-20",
+                      "bundle": "text_block",
+                      "metadata": {
+                        "variant": "rule-note"
+                      },
+                      "content": "Notebook + Pencil \u00b7 AND rule"
+                    }
+                  ]
+                },
+                {
+                  "id": "checklist-outcome-field-report",
+                  "bundle": "checklist_outcome",
+                  "metadata": {},
+                  "content": [
+                    {
+                      "id": "impella-node-21",
+                      "bundle": "heading",
+                      "metadata": {
+                        "level": 4
+                      },
+                      "content": "Make a tiny field report."
+                    },
+                    {
+                      "id": "impella-node-22",
+                      "bundle": "text_block",
+                      "metadata": {},
+                      "content": "Pair a photograph with three notebook observations. Look for something the picture cannot explain on its own."
+                    },
+                    {
+                      "id": "impella-node-23",
+                      "bundle": "text_block",
+                      "metadata": {
+                        "variant": "rule-note"
+                      },
+                      "content": "Notebook + Camera \u00b7 AND rule"
+                    }
+                  ]
+                },
+                {
+                  "id": "checklist-outcome-photo-sketch",
+                  "bundle": "checklist_outcome",
+                  "metadata": {},
+                  "content": [
+                    {
+                      "id": "impella-node-24",
+                      "bundle": "heading",
+                      "metadata": {
+                        "level": 4
+                      },
+                      "content": "See it. Sketch it."
+                    },
+                    {
+                      "id": "impella-node-25",
+                      "bundle": "text_block",
+                      "metadata": {},
+                      "content": "Take a photograph, then sketch the same scene from memory. The differences are the interesting part."
+                    },
+                    {
+                      "id": "impella-node-26",
+                      "bundle": "text_block",
+                      "metadata": {
+                        "variant": "rule-note"
+                      },
+                      "content": "Pencil + Camera \u00b7 AND rule"
+                    }
+                  ]
+                },
+                {
+                  "id": "checklist-outcome-sky-note",
+                  "bundle": "checklist_outcome",
+                  "metadata": {},
+                  "content": [
+                    {
+                      "id": "impella-node-27",
+                      "bundle": "heading",
+                      "metadata": {
+                        "level": 4
+                      },
+                      "content": "Write a sky-side note."
+                    },
+                    {
+                      "id": "impella-node-28",
+                      "bundle": "text_block",
+                      "metadata": {},
+                      "content": "Head outside and record one sound, one color, and one thing you almost walked past."
+                    },
+                    {
+                      "id": "impella-node-29",
+                      "bundle": "text_block",
+                      "metadata": {
+                        "variant": "rule-note"
+                      },
+                      "content": "Notebook + Outdoor setting \u00b7 AND rule"
+                    }
+                  ]
+                },
+                {
+                  "id": "checklist-outcome-fresh-air",
+                  "bundle": "checklist_outcome",
+                  "metadata": {},
+                  "content": [
+                    {
+                      "id": "impella-node-30",
+                      "bundle": "heading",
+                      "metadata": {
+                        "level": 4
+                      },
+                      "content": "Draw a little fresh air."
+                    },
+                    {
+                      "id": "impella-node-31",
+                      "bundle": "text_block",
+                      "metadata": {},
+                      "content": "Step outdoors and trace the outline of something nearby. No perfect lines required."
+                    },
+                    {
+                      "id": "impella-node-32",
+                      "bundle": "text_block",
+                      "metadata": {
+                        "variant": "rule-note"
+                      },
+                      "content": "Pencil + Outdoor setting \u00b7 AND rule"
+                    }
+                  ]
+                },
+                {
+                  "id": "checklist-outcome-outdoor-color",
+                  "bundle": "checklist_outcome",
+                  "metadata": {},
+                  "content": [
+                    {
+                      "id": "impella-node-33",
+                      "bundle": "heading",
+                      "metadata": {
+                        "level": 4
+                      },
+                      "content": "Find a color in the wild."
+                    },
+                    {
+                      "id": "impella-node-34",
+                      "bundle": "text_block",
+                      "metadata": {},
+                      "content": "Take your camera outside. Collect three shades of the same color, from a leaf to a wonderfully ordinary wall."
+                    },
+                    {
+                      "id": "impella-node-35",
+                      "bundle": "text_block",
+                      "metadata": {
+                        "variant": "rule-note"
+                      },
+                      "content": "Camera + Outdoor setting \u00b7 AND rule"
+                    }
+                  ]
+                },
+                {
+                  "id": "checklist-outcome-notice",
+                  "bundle": "checklist_outcome",
+                  "metadata": {},
+                  "content": [
+                    {
+                      "id": "impella-node-36",
+                      "bundle": "heading",
+                      "metadata": {
+                        "level": 4
+                      },
+                      "content": "Catch one tiny detail."
+                    },
+                    {
+                      "id": "impella-node-37",
+                      "bundle": "text_block",
+                      "metadata": {},
+                      "content": "Save a shape, a sound or a stray idea in your notebook. It doesn\u2019t have to become anything yet."
+                    },
+                    {
+                      "id": "impella-node-38",
+                      "bundle": "text_block",
+                      "metadata": {
+                        "variant": "rule-note"
+                      },
+                      "content": "Notebook \u00b7 OR rule"
+                    }
+                  ]
+                },
+                {
+                  "id": "checklist-outcome-line",
+                  "bundle": "checklist_outcome",
+                  "metadata": {},
+                  "content": [
+                    {
+                      "id": "impella-node-39",
+                      "bundle": "heading",
+                      "metadata": {
+                        "level": 4
+                      },
+                      "content": "Follow a wandering line."
+                    },
+                    {
+                      "id": "impella-node-40",
+                      "bundle": "text_block",
+                      "metadata": {},
+                      "content": "Let your pencil explore the edge of an ordinary object. Keep the wobbles; they are part of the discovery."
+                    },
+                    {
+                      "id": "impella-node-41",
+                      "bundle": "text_block",
+                      "metadata": {
+                        "variant": "rule-note"
+                      },
+                      "content": "Pencil \u00b7 OR rule"
+                    }
+                  ]
+                },
+                {
+                  "id": "checklist-outcome-color",
+                  "bundle": "checklist_outcome",
+                  "metadata": {},
+                  "content": [
+                    {
+                      "id": "impella-node-42",
+                      "bundle": "heading",
+                      "metadata": {
+                        "level": 4
+                      },
+                      "content": "Hunt for a color."
+                    },
+                    {
+                      "id": "impella-node-43",
+                      "bundle": "text_block",
+                      "metadata": {},
+                      "content": "Find three different things in the same shade. A tiny collection, entirely yours."
+                    },
+                    {
+                      "id": "impella-node-44",
+                      "bundle": "text_block",
+                      "metadata": {
+                        "variant": "rule-note"
+                      },
+                      "content": "Camera \u00b7 OR rule"
+                    }
+                  ]
+                },
+                {
+                  "id": "checklist-fallback",
+                  "bundle": "checklist_outcome",
+                  "metadata": {},
+                  "content": [
+                    {
+                      "id": "impella-node-45",
+                      "bundle": "heading",
+                      "metadata": {
+                        "level": 4
+                      },
+                      "content": "Bring your curiosity."
+                    },
+                    {
+                      "id": "impella-node-46",
+                      "bundle": "text_block",
+                      "metadata": {},
+                      "content": "No kit required. Step outside and notice something you\u2019ve walked past a hundred times before."
+                    },
+                    {
+                      "id": "impella-node-47",
+                      "bundle": "text_block",
+                      "metadata": {
+                        "variant": "rule-note"
+                      },
+                      "content": "No matching kit rule \u00b7 fallback prompt"
+                    }
+                  ]
+                },
+                {
+                  "id": "checklist-empty",
+                  "bundle": "checklist_outcome",
+                  "metadata": {},
+                  "content": [
+                    {
+                      "id": "impella-node-48",
+                      "bundle": "heading",
+                      "metadata": {
+                        "level": 4
+                      },
+                      "content": "A small adventure awaits."
+                    },
+                    {
+                      "id": "impella-node-49",
+                      "bundle": "text_block",
+                      "metadata": {},
+                      "content": "Choose any option. Your prompt changes as your kit comes together."
+                    },
+                    {
+                      "id": "impella-node-50",
+                      "bundle": "text_block",
+                      "metadata": {
+                        "variant": "rule-note"
+                      },
+                      "content": ""
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "example-image-action",
+              "bundle": "button",
+              "metadata": {
+                "href": "/assets/shared/demo/field-notes.svg",
+                "action": "image",
+                "target_id": "example-image"
+              },
+              "content": "View illustration"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "example-36",
+      "bundle": "footer",
+      "metadata": {
+        "variant": "site"
+      },
+      "content": [
+        {
+          "id": "example-35",
+          "bundle": "text_block",
+          "metadata": {},
+          "content": "A fictional creative journal."
+        }
+      ]
+    }
+  ]
+}

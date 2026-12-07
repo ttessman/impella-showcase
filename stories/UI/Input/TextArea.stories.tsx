@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { TextArea } from "../../../src/components/UI/Input/TextArea";
 const meta = {
-  title: "UI/Input/TextArea",
+  title: "Shared/UI/Input/TextArea",
   component: TextArea,
   parameters: { componentPath: "src/components/UI/Input/TextArea.tsx" },
   args: {

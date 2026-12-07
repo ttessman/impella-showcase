@@ -1,8 +1,6 @@
 import { DocumentRender } from "../../CMS/renderers/DocumentRender";
-import data from "../../../content/impella.json" with { type: "json" };
-import { parseDocument, indexDocument } from "../../../utils/document";
-export const pageDocument = parseDocument(data);
-export const pageIndex = indexDocument(pageDocument);
-export function CaseStudy() {
-  return <DocumentRender document={pageDocument} />;
+import type { ComponentProps } from "react";
+/** Reusable case-study composition; the application supplies the selected document. */
+export function CaseStudy(props: ComponentProps<typeof DocumentRender>) {
+  return <DocumentRender {...props} />;
 }

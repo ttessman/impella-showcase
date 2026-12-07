@@ -6,7 +6,10 @@ import { DocumentRender } from "../../src/components/CMS/renderers/DocumentRende
 import { FrameContentRender } from "../../src/components/CMS/renderers/FrameContentRender";
 import { RichContentRender } from "../../src/components/CMS/renderers/RichContentRender";
 import { indexDocument, parseDocument } from "../../src/utils/document";
-import type { CmsNode } from "../../src/components/CMS/renderers/ContentViewRender";
+import type {
+  PageDocument,
+  CmsNode,
+} from "../../src/components/CMS/renderers/ContentViewRender";
 import { document } from "./fixtures";
 
 function replace(value: unknown, id: string, replacement: unknown): unknown {
@@ -28,17 +31,19 @@ function replace(value: unknown, id: string, replacement: unknown): unknown {
 /** Controls edit real JSON; validation gates the preview and preserves the last valid result. */
 export function CmsExample({
   node,
+  host = document,
   renderer = "BundleRender",
 }: {
   node: CmsNode;
+  host?: PageDocument;
   renderer?: string;
 }) {
   const [draft, setDraft] = useState(JSON.stringify(node, null, 2));
   const [applied, setApplied] = useState(node);
   const [error, setError] = useState("");
-  let page = document;
+  let page = host;
   try {
-    page = parseDocument(replace(document, node.id, applied));
+    page = parseDocument(replace(host, node.id, applied));
   } catch {
     /* Apply reports invalid input. */
   }
@@ -50,7 +55,7 @@ export function CmsExample({
       // The identity remains stable so references in the host document can resolve.
       if (!next || typeof next !== "object" || (next as CmsNode).id !== node.id)
         throw Error("Keep the example ID unchanged.");
-      parseDocument(replace(document, node.id, next));
+      parseDocument(replace(host, node.id, next));
       setApplied(next as CmsNode);
       setError("");
     } catch (e) {

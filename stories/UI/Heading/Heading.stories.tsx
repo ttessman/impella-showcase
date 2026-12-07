@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Heading } from "../../../src/components/UI/Heading/Heading";
 const meta = {
-  title: "UI/Heading",
+  title: "Shared/UI/Heading",
   component: Heading,
   parameters: { componentPath: "src/components/UI/Heading/Heading.tsx" },
   args: { level: 2, children: "Small observations. New ideas." },

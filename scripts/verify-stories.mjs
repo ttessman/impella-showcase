@@ -13,12 +13,15 @@ async function files(dir) {
     )
   ).flat();
 }
-const components = (await files("src/components")).filter((path) =>
-  path.endsWith(".tsx"),
-);
-const stories = (await files("stories")).filter((path) =>
-  path.endsWith(".stories.tsx"),
-);
+const siteFiles = await files("sites");
+const components = [
+  ...(await files("src/components")),
+  ...siteFiles.filter((path) => path.includes("/components/")),
+].filter((path) => path.endsWith(".tsx"));
+const stories = [
+  ...(await files("stories")),
+  ...siteFiles.filter((path) => path.includes("/stories/")),
+].filter((path) => path.endsWith(".stories.tsx"));
 const coverage = new Set();
 let examples = 0;
 for (const path of stories) {

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ReadingHeader } from "../../../../src/components/UI/Header/variants/ReadingHeader";
 import { sections } from "../../../support/fixtures";
 const meta = {
-  title: "UI/Header/ReadingHeader",
+  title: "Shared/UI/Header/ReadingHeader",
   component: ReadingHeader,
   parameters: {
     componentPath: "src/components/UI/Header/variants/ReadingHeader.tsx",

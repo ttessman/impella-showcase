@@ -9,7 +9,7 @@ function Example(args: ExampleArgs) {
   return <Checklist {...args} state={state} />;
 }
 const meta = {
-  title: "UI/Checklist",
+  title: "Shared/UI/Checklist",
   component: Example,
   parameters: { componentPath: "src/components/UI/Checklist/Checklist.tsx" },
   args: { definition: checklist },

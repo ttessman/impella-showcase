@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { TextBlockFields } from "../../../../../src/components/CMS/bundles/TextBundle/variants/TextBlockFields";
 import { parsePage } from "../../../../../src/utils/studio";
-import sample from "../../../../../src/content/studio.json";
+import sample from "../../../../support/studio.json" with { type: "json" };
 const initial = parsePage(JSON.stringify(sample)).content.find(
   (node) => node.bundle === "text_block",
 )!;
@@ -16,7 +16,7 @@ function Example() {
   ) : null;
 }
 const meta = {
-  title: "CMS/Bundles/Text/BlockText/Fields",
+  title: "Shared/CMS/Bundles/Text/BlockText/Fields",
   parameters: {
     componentPath:
       "src/components/CMS/bundles/TextBundle/variants/TextBlockFields.tsx",

@@ -33,7 +33,7 @@ function Example(args: ExampleArgs) {
   );
 }
 const meta = {
-  title: "UI/Dialog",
+  title: "Shared/UI/Dialog",
   component: Example,
   parameters: { componentPath: "src/components/UI/Dialog/Dialog.tsx" },
   args: {

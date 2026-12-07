@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CmsExample } from "../../support/CmsExample";
 import { nodeOf } from "../../support/fixtures";
 const meta = {
-  title: "CMS/Renderers/BundleRender",
+  title: "Shared/CMS/Renderers/BundleRender",
   component: CmsExample,
   parameters: {
     componentPath: "src/components/CMS/renderers/BundleRender.tsx",

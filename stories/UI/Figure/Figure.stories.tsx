@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Figure } from "../../../src/components/UI/Figure/Figure";
 import { image } from "../../support/fixtures";
 const meta = {
-  title: "UI/Figure",
+  title: "Shared/UI/Figure",
   component: Figure,
   parameters: { componentPath: "src/components/UI/Figure/Figure.tsx" },
   args: {

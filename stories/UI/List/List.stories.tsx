@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { List } from "../../../src/components/UI/List/List";
 const meta = {
-  title: "UI/List",
+  title: "Shared/UI/List",
   component: List,
   parameters: { componentPath: "src/components/UI/List/List.tsx" },
   args: {

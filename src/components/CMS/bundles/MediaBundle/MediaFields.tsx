@@ -2,8 +2,8 @@ import { TextInput } from "../../../UI/Input/TextInput";
 import { Select } from "../../../UI/Input/Select";
 import type { StudioMediaBundle } from "../../../../utils/studio";
 export const imageOptions = [
-  "assets/demo/field-notes.svg",
-  "assets/demo/studio-notes.svg",
+  "assets/shared/demo/field-notes.svg",
+  "assets/shared/demo/studio-notes.svg",
 ];
 
 /** Fields for the bounded studio draft of this bundle. */
