@@ -1,6 +1,10 @@
 import {
+  TargetIcon,
+  Crosshair2Icon,
   SunIcon,
   Half2Icon,
+  InfoCircledIcon,
+  LayersIcon,
   MoonIcon,
   ArrowDownIcon,
   ArrowTopRightIcon,
@@ -24,8 +28,12 @@ import {
 
 /** Semantic names and aliases are owned here; callers never choose library components. */
 const ICON_KEYWORDS = [
+  [TargetIcon, ["contribution"]],
+  [Crosshair2Icon, ["recenter-view"]],
   [SunIcon, ["sun", "light-mode"]],
   [Half2Icon, ["dark-mode"]],
+  [InfoCircledIcon, ["info"]],
+  [LayersIcon, ["map-layers"]],
   [MoonIcon, ["moon"]],
   [Cross2Icon, ["close", "cancel", "remove"]],
   [Pencil1Icon, ["compose", "edit"]],

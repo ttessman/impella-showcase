@@ -28,7 +28,10 @@ for (const path of stories) {
   const source = await readFile(path, "utf8");
   const target = source.match(/componentPath:\s*["']([^"']+)["']/)?.[1];
   assert(target, `${path}: componentPath required for coverage`);
-  assert(!coverage.has(target), `${path}: duplicate component coverage`);
+  // Site-specific stories can also exercise a shared component with real site data.
+  if (!(path.startsWith("sites/") && target.startsWith("src/components/"))) {
+    assert(!coverage.has(target), `${path}: duplicate component coverage`);
+  }
   coverage.add(target);
   examples += [...source.matchAll(/export const \w+/g)].length;
 }

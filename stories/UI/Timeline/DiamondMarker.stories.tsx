@@ -1,0 +1,11 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Timeline } from "../../../src/components/UI/Timeline/Timeline";
+import { journalTimeline } from "../../support/timeline";
+const meta = {
+  title: "Shared/UI/Timeline/DiamondMarker",
+  component: Timeline,
+  parameters: { componentPath: "src/components/UI/Timeline/DiamondMarker.tsx" },
+  args: journalTimeline,
+} satisfies Meta<typeof Timeline>;
+export default meta;
+export const InTimeline: StoryObj<typeof meta> = {};

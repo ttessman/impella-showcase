@@ -151,3 +151,41 @@ figcaption {
     scroll-behavior: auto;
   }
 }
+
+/* Shared surface motion for useOverlayMotion, including portalled surfaces. */
+[data-motion-name="fade-out"],
+[data-motion-name="exit"],
+[data-motion-name="hide"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion-name="enter"] {
+    animation: surface-enter 160ms ease-out backwards;
+  }
+  [data-motion-name="exit"] {
+    animation: surface-exit 100ms ease-in both;
+  }
+  [data-motion-name="fade-out"] {
+    animation: surface-fade 220ms cubic-bezier(0.42, 0, 0.35, 1) both;
+  }
+  [data-motion-name="slide-back"] {
+    animation: surface-restore 200ms ease-out backwards;
+  }
+}
+
+@keyframes surface-enter {
+  from { opacity: 0; translate: 0 var(--space-1); }
+}
+@keyframes surface-exit {
+  from { opacity: 1; visibility: visible; }
+  to { opacity: 0; visibility: hidden; translate: 0 var(--space-1); }
+}
+@keyframes surface-fade {
+  from { opacity: 1; visibility: visible; }
+  to { opacity: 0; visibility: hidden; }
+}
+@keyframes surface-restore {
+  from { opacity: 0; translate: var(--space-3) 0; }
+}

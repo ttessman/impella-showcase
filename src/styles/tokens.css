@@ -151,3 +151,47 @@
   --surface-card-header: #22303e;
   --grid-line: #b4d6f508;
 }
+
+:root {
+  --map-night: #091823;
+  --map-cream: #fff3dc;
+  --map-credit: #17665e;
+  --map-evidence: #368f89;
+  --map-gold: #f4cd88;
+  --map-glass: #f6efe2ef;
+  --map-ink: #192d38;
+  --map-rule: #39434938;
+  --map-shadow: #06131dcc;
+}
+
+/* Map surfaces and scene materials use the same daylight and night palettes. */
+:root {
+  --map-hud: #f4f3e9;
+  --map-hud-ink: #16354a;
+  --map-accent: #934318;
+  --map-sky: #c6dce5;
+  --map-haze: #d7e3e4;
+  --map-land: #8da8aa;
+  --map-route: #98461e;
+  --map-gem-idle: #12394c;
+  --map-gem-active: #e87822;
+  --map-gem-hover: #ffe2a1;
+  --map-gem-edge: #e3f2ed;
+  --map-photo-opacity: 0.37;
+  --map-photo-filter: grayscale(0.65) brightness(1.65);
+}
+:root[data-theme="dark"] {
+  --map-hud: var(--map-night);
+  --map-hud-ink: var(--map-cream);
+  --map-accent: #ffbd56;
+  --map-sky: #0a1929;
+  --map-haze: #b5c3c9;
+  --map-land: #284156;
+  --map-route: #ffca7a;
+  --map-gem-idle: #101e2a;
+  --map-gem-active: #ffa83d;
+  --map-gem-hover: #fff1c0;
+  --map-gem-edge: #fff4cf;
+  --map-photo-opacity: 1;
+  --map-photo-filter: brightness(0.72);
+}
