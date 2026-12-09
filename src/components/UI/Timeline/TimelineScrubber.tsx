@@ -29,6 +29,8 @@ type ScrubberStop = {
   count: number;
 };
 
+const hoverPreviewDelay = 120;
+
 export function TimelineScrubber({
   rail,
   width,
@@ -47,13 +49,20 @@ export function TimelineScrubber({
 }: TimelineScrubberProps) {
   const [hoveredTick, setHoveredTick] = useState<number>();
   const settlingFrame = useRef(0);
+  const hoverPreview = useRef<{
+    timer?: ReturnType<typeof setTimeout>;
+    active?: boolean;
+  }>({});
   const touchDrag = useRef<{
     pointerId: number;
     startX: number;
     dragging: boolean;
   } | null>(null);
   const suppressTap = useRef(false);
-  useEffect(() => () => cancelAnimationFrame(settlingFrame.current), []);
+  useEffect(() => () => {
+    cancelAnimationFrame(settlingFrame.current);
+    clearTimeout(hoverPreview.current.timer);
+  }, []);
 
   const halfInterval = Math.max(
     1,
@@ -132,14 +141,35 @@ export function TimelineScrubber({
     const offset = Math.floor((stop.count * (x - bounds.left)) / bounds.width);
     return stop.firstTick + Math.min(stop.count - 1, Math.max(0, offset));
   }
-  function previewTick(tick: number, stop: ScrubberStop) {
+  function clearHoverPreview() {
+    clearTimeout(hoverPreview.current.timer);
+    hoverPreview.current = {};
+  }
+  function previewTick(tick: number, stop: ScrubberStop, hovering = false) {
     cancelAnimationFrame(settlingFrame.current);
     settlingFrame.current = 0;
     setHoveredTick(tick);
     const record = nearestRecord(tick, stop);
-    onPreview(record?.milestone ?? stop.milestone, record?.change);
+    const publish = () => onPreview(record?.milestone ?? stop.milestone, record?.change);
+    if (!hovering) {
+      clearHoverPreview();
+      publish();
+      return;
+    }
+    const hover = hoverPreview.current;
+    if (hover.active) {
+      publish();
+      return;
+    }
+    clearTimeout(hover.timer);
+    hover.timer = setTimeout(() => {
+      hover.timer = undefined;
+      hover.active = true;
+      publish();
+    }, hoverPreviewDelay);
   }
   function visitTick(tick: number, stop: ScrubberStop) {
+    clearHoverPreview();
     const record = tick === stop.center ? undefined : nearestRecord(tick, stop);
     const owner = record?.milestone ?? stop.milestone;
     settleTick(tick, milestones.indexOf(owner) * interval);
@@ -208,6 +238,7 @@ export function TimelineScrubber({
       ref={rail}
       onPointerLeave={() => {
         if (touchDrag.current?.dragging) return;
+        clearHoverPreview();
         onClearPreview();
         onHover(undefined);
         if (!settlingFrame.current) setHoveredTick(undefined);
@@ -232,6 +263,7 @@ export function TimelineScrubber({
       <ol
         onPointerDown={(event) => {
           if (!event.isPrimary) return;
+          if (!hoverPreview.current.active) clearHoverPreview();
           suppressTap.current = false;
           if (event.pointerType === "touch") {
             touchDrag.current = {
@@ -271,21 +303,24 @@ export function TimelineScrubber({
                   if (e.pointerType !== "touch") onHover(m.id);
                 }}
                 onPointerMove={(event) => {
-                  if (event.pointerType === "touch") return;
+                  if (event.pointerType === "touch" || event.buttons !== 0) return;
                   const tick = pointerTick(
                     stop,
                     event.target,
                     event.currentTarget,
                     event.clientX,
                   );
-                  previewTick(tick, stop);
+                  previewTick(tick, stop, true);
                 }}
                 onFocus={(event) => {
                   onFocus(m.id);
-                  if (event.currentTarget.matches(":focus-visible"))
+                  if (event.currentTarget.matches(":focus-visible")) {
+                    clearHoverPreview();
                     onPreview(m, nearestRecord(center, stop)?.change);
+                  }
                 }}
                 onBlur={() => {
+                  clearHoverPreview();
                   onFocus(undefined);
                   onClearPreview();
                 }}
@@ -296,6 +331,7 @@ export function TimelineScrubber({
                   ) {
                     e.preventDefault();
                     e.stopPropagation();
+                    clearHoverPreview();
                     const current = m.evidence.findIndex(
                       (change) => change.id === scrubPreview?.change,
                     );

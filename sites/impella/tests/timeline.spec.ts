@@ -692,6 +692,17 @@ test("scrubbing previews change copy in the heading and visiting clears it", asy
   const changesTrigger = details.getByRole("button", { name: "View 2 changes" });
   const inline = info.project.name !== "mobile";
   const detailsBounds = (await details.boundingBox())!;
+  if (inline) {
+    await leaveRail();
+    const tickBounds = (await tick.boundingBox())!;
+    const x = tickBounds.x + tickBounds.width / 2;
+    await page.mouse.move(x, tickBounds.y + tickBounds.height / 2);
+    expect(await details.getAttribute("data-scrubbing")).toBeNull();
+    await page.mouse.move(x, tickBounds.y + tickBounds.height + 8);
+    await page.waitForTimeout(150);
+    await expect(details).toBeVisible();
+    await expect(subhead).toHaveCount(0);
+  }
   if (info.project.name === "mobile") {
     await changesTrigger.tap();
   } else {
