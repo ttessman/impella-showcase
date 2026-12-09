@@ -721,6 +721,13 @@ test("scrubbing previews change copy in the heading and visiting clears it", asy
     await page.keyboard.press("Escape");
     await expect(guide).toBeHidden();
     await expect(changes).toBeVisible();
+    await tick.hover();
+    await expect(details).toHaveAttribute("data-motion-name", "fade-out");
+    await expect(details).toHaveAttribute("inert", "");
+    await expect(details).toBeHidden();
+    await leaveRail();
+    await expect(details).toHaveAttribute("data-motion-name", "slide-back");
+    await expect(changes).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(changesTrigger).toBeFocused();
     await changesTrigger.click();

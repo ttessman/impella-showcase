@@ -318,7 +318,7 @@ export function Timeline({
   const showAdvance = milestones.length > 1 || hasChanges;
   const hideForHelp = !stacked && helpOpen;
   const panelOpen = Boolean(selected && (stacked || !hideForHelp));
-  const previewingPanel = !stacked && panelOpen && !changesOpen && Boolean(scrubPreview);
+  const previewingPanel = !stacked && panelOpen && !changesPeek && Boolean(scrubPreview);
   const detailsMotion = useOverlayMotion(
     stacked ? "idle" : hideForHelp ? "hide" : previewingPanel ? "fade-out" : panelOpen ? "enter" : "exit",
     "timeline.details",
