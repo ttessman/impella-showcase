@@ -182,7 +182,8 @@ export function RidgeScene({
     eye.y = Math.max(start.y + 4.8, ridgeElevation(eye.x, eye.z) + 3);
     const aim = start.clone().lerp(ahead, 0.53);
     aim.y += 0.42;
-    return { eye, aim };
+    const firstStopEye = eye.clone().lerp(aim, 0.16);
+    return { eye, aim, firstStopEye };
   }, [route, stops]);
 
   // Stop on mesh rings so the visible tube starts and ends exactly at authored points.
@@ -225,6 +226,8 @@ export function RidgeScene({
     rotation: new Quaternion(),
     fogMix: 0,
     fromFog: 0,
+    lensOffset: 0,
+    fromLensOffset: 0,
     fromZoom: 1,
   });
   const look = useRef(new Vector3());
@@ -252,6 +255,7 @@ export function RidgeScene({
       motion.rotation.copy(camera.quaternion);
       motion.aim.copy(look.current);
       motion.fromFog = motion.fogMix;
+      motion.fromLensOffset = motion.lensOffset;
       motion.fromZoom = camera instanceof PerspectiveCamera ? camera.zoom : 1;
       motion.settledHike = null;
     } else if (pending) {
@@ -277,6 +281,8 @@ export function RidgeScene({
     const aspect = size.width / size.height;
     const overviewEye = stacked ? trailOverview.eye : new Vector3(0.2, 4.3, Math.max(11.5, 35 / aspect));
     const overviewAim = stacked ? trailOverview.aim : new Vector3(0, 1.16, 0);
+    const firstStopOnTrail =
+      stacked && selected !== undefined && selected === milestones[0]?.id;
     const parked = motion.settledHike;
     const fade = pending && motion.fading && !reducedMotion;
     const veil = fade
@@ -312,6 +318,16 @@ export function RidgeScene({
         .getWorldDirection(look.current)
         .multiplyScalar(4)
         .add(camera.position);
+    } else if (firstStopOnTrail) {
+      motion.progress = target;
+      const approach = fade ? 1 : eased;
+      camera.position.lerpVectors(
+        motion.start,
+        trailOverview.firstStopEye,
+        approach,
+      );
+      look.current.lerpVectors(motion.aim, trailOverview.aim, approach);
+      camera.lookAt(look.current);
     } else if (
       position.phase === "travelling" ||
       position.phase === "relocating" ||
@@ -400,9 +416,11 @@ export function RidgeScene({
     trailRadiusPerCanvasHeight.current.value =
       (MathUtils.lerp(1.6, 0.95, motion.fogMix) * symbolScale) / size.height;
     if (camera instanceof PerspectiveCamera) {
-      // Shift the lens, so each bend keeps the diamond on the same side of the parchment.
-      const offset =
-        size.width * (size.width >= 680 ? 0.23 : 0.16) * motion.fogMix;
+      const targetOffset = selected && !firstStopOnTrail
+        ? (size.width >= 680 ? 0.23 : 0.16)
+        : 0;
+      motion.lensOffset = MathUtils.lerp(motion.fromLensOffset, targetOffset, eased);
+      const offset = size.width * motion.lensOffset;
       if (
         camera.view?.offsetX !== offset ||
         camera.view.fullWidth !== size.width ||
