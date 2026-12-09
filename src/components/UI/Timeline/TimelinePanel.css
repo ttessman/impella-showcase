@@ -71,12 +71,21 @@
   display: grid;
   align-content: safe center;
   justify-items: center;
+  gap: var(--space-3);
   text-align: center;
 }
 .timeline-welcome h3 {
-  max-inline-size: 34ch;
+  max-inline-size: 22ch;
+  font: 400 clamp(1.55rem, 6cqw, 2.1rem)/1.08 Georgia, serif;
+  letter-spacing: -0.035em;
+}
+.timeline-welcome p {
+  max-inline-size: 35ch;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.timeline-welcome :is(h3, p) {
   color: inherit;
-  font: 600 clamp(1.2rem, 4.9cqw, 1.55rem)/1.35 Georgia, serif;
   margin: 0;
   text-wrap: balance;
 }

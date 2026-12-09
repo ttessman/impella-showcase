@@ -87,6 +87,7 @@ export type TimelineAppearance = { scene?: string; marker?: string };
 export type TimelineProps = TimelineAppearance & {
   title: string;
   projectLabel?: string;
+  introductionTitle?: string;
   introduction?: string;
   endNote?: string;
   sources: readonly TimelineSource[];
@@ -130,6 +131,7 @@ const milestonePrompt = "Choose a milestone to see what changed.";
 export function Timeline({
   title,
   projectLabel,
+  introductionTitle,
   introduction,
   endNote,
   milestones,
@@ -645,7 +647,10 @@ export function Timeline({
                 }
               />
             ) : (
-              <h3>{introduction ?? milestonePrompt}</h3>
+              <>
+                <h3>{introductionTitle ?? "Follow the milestones"}</h3>
+                <p>{introduction ?? milestonePrompt}</p>
+              </>
             )}
           </TimelinePanel>
         )}

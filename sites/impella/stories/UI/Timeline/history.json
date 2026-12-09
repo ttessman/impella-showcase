@@ -1,6 +1,7 @@
 {
   "title": "Development timeline",
-  "introduction": "Follow the Impella native application from its first recorded commit in June 2022 through the 3.3.2 release merge in April 2023.",
+  "introductionTitle": "See how Impella took shape",
+  "introduction": "Follow the native app from its first commit to the 3.3.2 release merge.",
   "sources": [
     {
       "id": "native",

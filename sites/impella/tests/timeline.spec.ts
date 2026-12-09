@@ -20,12 +20,14 @@ test("the stacked timeline introduces the project before the first milestone vis
   }
 
   await expect(introduction).toBeVisible();
-  await expect(introduction).toContainText(
-    "Follow the Impella native application",
-  );
-  const welcomeHeading = introduction.getByRole("heading", { level: 3 });
+  const welcomeHeading = introduction.getByRole("heading", {
+    name: "See how Impella took shape",
+    level: 3,
+  });
   await expect(welcomeHeading).toHaveCSS("text-align", "center");
-  await expect(welcomeHeading).toHaveCSS("font-weight", "600");
+  await expect(
+    introduction.getByText("Follow the native app from its first commit to the 3.3.2 release merge."),
+  ).toBeVisible();
   if (info.project.name === "mobile") {
     await expect(page.locator("[data-story-canvas]")).toHaveCSS("padding", "0px");
     await expect(timeline).toHaveCSS("width", `${page.viewportSize()!.width}px`);

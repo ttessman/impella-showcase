@@ -33,7 +33,12 @@ export const Welcome: Story = {
   args: {
     variant: "welcome",
     "aria-label": "Project introduction",
-    children: <h3>Explore how the field journal reader developed.</h3>,
+    children: (
+      <>
+        <h3>See how the field journal took shape</h3>
+        <p>Follow the reader from its first entry to saved collections.</p>
+      </>
+    ),
     actions: <Button variant="secondary">Explore the project</Button>,
   },
 };
