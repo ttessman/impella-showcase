@@ -33,7 +33,7 @@
   );
   --timeline-stack-height: calc(var(--timeline-map-height) + 26rem);
   --timeline-ruler-fade: var(--space-6);
-  --timeline-stacked-fade: var(--space-10);
+  --timeline-stacked-fade: var(--space-3);
   position: relative;
   container-type: inline-size;
 }

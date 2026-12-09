@@ -23,7 +23,7 @@ test("the stacked timeline introduces the project before the first milestone vis
   const scrubber = map.getByRole("navigation", { name: "Milestone timeline" });
   const ruler = (await scrubber.boundingBox())!;
   const mapBox = (await map.boundingBox())!;
-  expect(mapBox.y + mapBox.height - ruler.y - ruler.height).toBeCloseTo(20, 1);
+  expect(mapBox.y + mapBox.height - ruler.y - ruler.height).toBeCloseTo(6, 1);
   const welcomeHeading = introduction.getByRole("heading", {
     name: "See how Impella took shape",
     level: 3,
