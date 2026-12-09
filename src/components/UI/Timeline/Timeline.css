@@ -220,7 +220,7 @@
   }
 }
 
-.timeline-surface:is(.timeline-inspector, .timeline-welcome, .timeline-help-popup, .timeline-hud-tooltip, .timeline-dialog) {
+.timeline-surface:is(.timeline-inspector, .timeline-welcome, .timeline-help-popup, .timeline-hud-tooltip, .timeline-dialog, .timeline-changes-popover) {
   color: var(--map-ink);
   background-image:
     url("./paper-grain.png"),
@@ -237,7 +237,7 @@
     14px 20px 32px -17px color-mix(in srgb, var(--map-shadow) 56%, transparent),
     0 22px 48px -24px color-mix(in srgb, var(--map-shadow) 36%, transparent);
 }
-:is(.timeline-inspector, .timeline-dialog) .timeline-dismiss {
+:is(.timeline-inspector, .timeline-dialog, .timeline-changes-popover) .timeline-dismiss {
   width: 28px;
   height: 28px;
   border: 0;

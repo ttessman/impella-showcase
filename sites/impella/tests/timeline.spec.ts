@@ -333,23 +333,34 @@ for (const theme of ["light", "dark"]) {
     await expect(next).not.toHaveCSS("position", "absolute");
     await next.click();
     const body = page.getByRole("group", { name: "Milestone details" });
-    const more = page.getByRole("button", { name: "Scroll for more" });
-    await expect(more).toBeVisible();
+    const changesTrigger = page.getByRole("button", { name: "View 2 changes" });
+    const changes = page.getByRole("dialog", { name: "Foundation changes" });
+    await expect(changesTrigger).toHaveText("2 changes");
+    await expect(body.getByText("Load screen translations during startup.")).toHaveCount(0);
+    await changesTrigger.hover();
+    await expect(changes).toBeHidden();
+    await changesTrigger.click();
+    await expect(changes.getByText("Load screen translations during startup.")).toBeVisible();
+    await expect(body).toBeVisible();
+    await expect(map.locator("canvas")).toBeVisible();
+    const popoverBounds = (await changes.boundingBox())!;
+    expect(popoverBounds.y + popoverBounds.height).toBeLessThan(
+      (await changesTrigger.boundingBox())!.y,
+    );
+    await page.keyboard.press("Escape");
+    await expect(changes).toBeHidden();
+    await expect(changesTrigger).toBeFocused();
+    await expect(page.getByRole("button", { name: "Scroll for more" })).toHaveCount(0);
+
+    await page.setViewportSize({ width: 1280, height: 320 });
     const pageScroll = await page.evaluate(() => window.scrollY);
     await body.hover();
-    await page.mouse.wheel(0, 1500);
-    await expect(more).toHaveCount(0);
-    await expect(
-      body.getByText("Load screen translations during startup."),
-    ).toBeInViewport();
-    expect(await page.evaluate(() => window.scrollY)).toBe(pageScroll);
-    await page.mouse.wheel(0, -1500);
-    await expect(more).toBeVisible();
-    await more.click();
-    await expect(body).toBeFocused();
+    await page.mouse.wheel(0, 250);
     await expect
       .poll(() => body.evaluate((el) => el.scrollTop))
       .toBeGreaterThan(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(pageScroll);
+    await body.focus();
     await page.keyboard.press("Escape");
     await expect(
       page.getByRole("heading", { name: "Development timeline" }),
@@ -646,14 +657,15 @@ test("scrubbing previews change copy in the heading and visiting clears it", asy
   }
   const details = page.locator(".timeline-inspector");
   await expect(details.locator("h3")).toHaveText("Foundation");
+  const changesTrigger = details.getByRole("button", { name: "View 2 changes" });
   if (info.project.name === "mobile") {
-    await details.getByRole("button", { name: "View 2 changes" }).tap();
-    const changes = page.getByRole("dialog", { name: "Foundation changes" });
-    await expect(changes.locator("[data-highlighted]")).toContainText(summary);
-    await changes.getByRole("button", { name: "Close foundation changes" }).tap();
+    await changesTrigger.tap();
   } else {
-    await expect(details.locator("[data-highlighted]")).toContainText(summary);
+    await changesTrigger.click();
   }
+  const changes = page.getByRole("dialog", { name: "Foundation changes" });
+  await expect(changes.locator("[data-highlighted]")).toContainText(summary);
+  await changes.getByRole("button", { name: "Close foundation changes" }).click();
   await expect(subhead).toHaveCount(0);
   if (info.project.name !== "mobile") {
     await leaveRail();

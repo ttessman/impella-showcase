@@ -106,11 +106,9 @@ import {
 import { useFadingValue, useOverlayMotion } from "../../../hooks/useOverlayMotion";
 import { useMilestones } from "../../../hooks/useMilestones";
 import { Button } from "../Button/Button";
-import { IconButton } from "../Button/variants/IconButton";
 import { MilestoneViewer } from "./MilestoneViewer";
-import { MilestoneChanges } from "./MilestoneChanges";
+import { TimelineChangesControl } from "./TimelineChangesControl";
 import { TimelineControls } from "./TimelineControls";
-import { TimelineDialog } from "./TimelineDialog";
 import { TimelinePanel } from "./TimelinePanel";
 import { TimelineScrubber } from "./TimelineScrubber";
 import "./Timeline.css";
@@ -229,7 +227,6 @@ export function Timeline({
   const stacked = stageWidth < 680;
   const inspector = useRef<HTMLDivElement>(null);
   const detailBody = useRef<HTMLDivElement>(null);
-  const [moreBelow, setMoreBelow] = useState(false);
   const rail = useRef<HTMLElement>(null);
   const [railSize, setRailSize] = useState({ width: 0, height: 0 });
   const hasStops = ready && milestones.length > 0;
@@ -259,13 +256,14 @@ export function Timeline({
   const [closingMilestone, setClosingMilestone] = useState<Milestone>();
   const returning = nav.position.phase === "returning";
   const panel = selected ?? (returning ? closingMilestone : undefined);
-  const changesCount = stacked ? (panel?.evidence.length ?? 0) : 0;
-  const showScrollMore = !stacked && moreBelow;
-  const showAdvance = milestones.length > 1 || changesCount > 0;
-  const panelOpen = Boolean(selected && (stacked || !helpOpen));
-  const previewingPanel = !stacked && panelOpen && Boolean(scrubPreview);
+  const hasChanges = Boolean(panel?.evidence.length);
+  const changesOpen = Boolean(selected && changesFor === selected.id);
+  const showAdvance = milestones.length > 1 || hasChanges;
+  const hideForHelp = helpOpen && !changesOpen;
+  const panelOpen = Boolean(selected && (stacked || !hideForHelp));
+  const previewingPanel = !stacked && panelOpen && !changesOpen && Boolean(scrubPreview);
   const detailsMotion = useOverlayMotion(
-    stacked ? "idle" : helpOpen ? "hide" : previewingPanel ? "fade-out" : panelOpen ? "enter" : "exit",
+    stacked ? "idle" : hideForHelp ? "hide" : previewingPanel ? "fade-out" : panelOpen ? "enter" : "exit",
     "timeline.details",
   );
   const firstMilestone = milestones[0];
@@ -273,23 +271,8 @@ export function Timeline({
   const nextTitle = nextMilestone?.label ?? nextMilestone?.title;
   const nextLabel = nextMilestone ? `Next · ${nextTitle}` : "Back to start";
   useEffect(() => {
-    const body = detailBody.current;
-    if (!body || !id) return;
-    body.scrollTop = 0;
-    const measure = () =>
-      setMoreBelow(body.scrollHeight - body.clientHeight - body.scrollTop > 1);
-    const observer = new ResizeObserver(measure);
-    observer.observe(body);
-    if (body.firstElementChild) observer.observe(body.firstElementChild);
-    body.addEventListener("scroll", measure, { passive: true });
-    measure();
-    return () => {
-      observer.disconnect();
-      body.removeEventListener("scroll", measure);
-    };
-  }, [id]);
-  useEffect(() => {
     if (!id) return;
+    if (detailBody.current) detailBody.current.scrollTop = 0;
     inspector.current?.focus({ preventScroll: true });
     const track = rail.current?.querySelector("ol");
     const stop = track?.querySelector<HTMLElement>('[aria-current="step"]');
@@ -303,20 +286,6 @@ export function Timeline({
   }, [id]);
   const chosenId =
     chosenChange?.milestone === id ? chosenChange?.change : undefined;
-  useEffect(() => {
-    const body = detailBody.current;
-    if (!chosenId || !body || !inspecting) return;
-    const row = Array.from(
-      body.querySelectorAll<HTMLElement>("[data-evidence-id]"),
-    ).find((el) => el.dataset.evidenceId === chosenId);
-    if (row) {
-      const bounds = body.getBoundingClientRect();
-      const rect = row.getBoundingClientRect();
-      if (rect.top < bounds.top) body.scrollTop += rect.top - bounds.top;
-      else if (rect.bottom > bounds.bottom)
-        body.scrollTop += rect.bottom - bounds.bottom;
-    }
-  }, [chosenId, inspecting]);
   function close() {
     setChangesFor(undefined);
     previewChange();
@@ -563,63 +532,43 @@ export function Timeline({
             onDismiss={panel ? close : undefined}
             actions={
               panel ? (
-                (showAdvance || showScrollMore) && (
-                  <>
-                    {showScrollMore && (
-                      <Button
-                        variant="text"
-                        size="small"
-                        className="timeline-scroll-more"
+                showAdvance && (
+                  <div className="timeline-advance timeline-advance-group">
+                    {hasChanges && (
+                      <TimelineChangesControl
+                        milestone={panel}
+                        sources={sources}
+                        selectedEvidenceId={chosenId}
+                        onHighlightEvidence={
+                          active && visible && !failed ? highlightEvidence : undefined
+                        }
+                        stacked={stacked}
+                        width={stageWidth}
+                        open={changesOpen}
                         disabled={returning || movingBetweenStops}
-                        onClick={() => {
-                          const body = detailBody.current;
-                          if (body) {
-                            body.focus({ preventScroll: true });
-                            body.scrollBy({ top: body.clientHeight * 0.8 });
-                          }
+                        onOpenChange={(open) => {
+                          if (open) closeHelp();
+                          setChangesFor(open ? panel.id : undefined);
                         }}
+                      />
+                    )}
+                    {milestones.length > 1 && (
+                      <Button
+                        variant="secondary"
+                        aria-label={stacked && nextMilestone ? nextLabel : undefined}
+                        disabled={returning || movingBetweenStops}
+                        onClick={() =>
+                          visitMilestone((nextMilestone ?? firstMilestone).id)
+                        }
                       >
-                        <Icon type="down" size={14} /> Scroll for more
+                        {stacked && nextMilestone ? nextTitle : nextLabel}
+                        <Icon
+                          type={nextMilestone ? "expand" : "reset"}
+                          size={14}
+                        />
                       </Button>
                     )}
-                    {showAdvance && (
-                      <div className="timeline-advance timeline-advance-group">
-                        {changesCount > 0 && (
-                          <IconButton
-                            className="timeline-show-changes"
-                            variant="secondary"
-                            label={`View ${changesCount} ${changesCount === 1 ? "change" : "changes"}`}
-                            tooltip={false}
-                            aria-haspopup="dialog"
-                            aria-expanded={changesFor === panel.id}
-                            disabled={returning || movingBetweenStops}
-                            onClick={(event) => {
-                              event.currentTarget.focus({ preventScroll: true });
-                              setChangesFor(panel.id);
-                            }}
-                          >
-                            <Icon type="map-layers" size={16} />
-                          </IconButton>
-                        )}
-                        {milestones.length > 1 && (
-                          <Button
-                            variant="secondary"
-                            aria-label={stacked && nextMilestone ? nextLabel : undefined}
-                            disabled={returning || movingBetweenStops}
-                            onClick={() =>
-                              visitMilestone((nextMilestone ?? firstMilestone).id)
-                            }
-                          >
-                            {stacked && nextMilestone ? nextTitle : nextLabel}
-                            <Icon
-                              type={nextMilestone ? "expand" : "reset"}
-                              size={14}
-                            />
-                          </Button>
-                        )}
-                      </div>
-                    )}
-                  </>
+                  </div>
                 )
               ) : (
                 <Button
@@ -638,13 +587,9 @@ export function Timeline({
               <MilestoneViewer
                 key={panel.id}
                 milestone={panel}
-                selectedEvidenceId={chosenId}
                 endNote={panel.id === last?.id ? endNote : undefined}
-                showChanges={!stacked}
+                showChanges={false}
                 sources={sources}
-                onHighlightEvidence={
-                  active && visible && !failed ? highlightEvidence : undefined
-                }
               />
             ) : (
               <>
@@ -655,25 +600,6 @@ export function Timeline({
           </TimelinePanel>
         )}
       </div>
-      {stacked && selected && selected.evidence.length > 0 && (
-        <TimelineDialog
-          title={`${selected.label ?? selected.title} changes`}
-          width={stageWidth}
-          state={{
-            open: changesFor === selected.id,
-            onOpenChange: (open) => setChangesFor(open ? selected.id : undefined),
-          }}
-        >
-          <MilestoneChanges
-            milestone={selected}
-            sources={sources}
-            selectedEvidenceId={chosenId}
-            onHighlightEvidence={
-              active && visible && !failed ? highlightEvidence : undefined
-            }
-          />
-        </TimelineDialog>
-      )}
       {milestones.length === 0 ? (
         <p>No milestones yet.</p>
       ) : (

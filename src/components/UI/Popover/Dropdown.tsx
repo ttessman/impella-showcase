@@ -9,6 +9,7 @@ type Props = {
   trigger: ReactElement;
   children: ReactNode;
   variant?: "actions" | "navigation";
+  side?: "top" | "right" | "bottom" | "left";
   align?: "start" | "center" | "end";
   className?: string;
 };
@@ -21,6 +22,7 @@ export function Dropdown({
   trigger,
   children,
   variant = "actions",
+  side = "bottom",
   align = "end",
   className = "",
 }: Props) {
@@ -36,6 +38,7 @@ export function Dropdown({
           ref={contentRef}
           className={`dropdown dropdown-${variant} ${className}`}
           aria-label={label}
+          side={side}
           align={align}
           sideOffset={4}
           collisionPadding={12}

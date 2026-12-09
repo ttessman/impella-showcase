@@ -114,7 +114,7 @@
   padding-inline-start: var(--space-2);
 }
 @media (hover: hover) {
-  :is(.timeline-stage, .timeline-dialog) :is(.timeline-forward button, .timeline-dismiss):hover {
+  :is(.timeline-stage, .timeline-dialog, .timeline-changes-popover) :is(.timeline-forward button, .timeline-dismiss):hover {
     background: color-mix(
       in srgb,
       var(--map-gold) 30%,
@@ -122,7 +122,7 @@
     );
   }
 }
-:is(.timeline-stage, .timeline-dialog) :is(.timeline-forward button, .timeline-dismiss):active {
+:is(.timeline-stage, .timeline-dialog, .timeline-changes-popover) :is(.timeline-forward button, .timeline-dismiss):active {
   background: var(--map-gold);
 }
 
@@ -138,17 +138,8 @@
     filter 180ms ease-out,
     opacity 180ms ease-out;
 }
-/* Wheel, touch and keyboard scroll the same body, including over change rows. */
-.timeline-detail-content .milestone-log {
-  max-block-size: none;
-  overflow: visible;
-}
 .timeline-detail-content:focus-visible {
   outline-offset: -2px;
-}
-.timeline-forward .timeline-scroll-more {
-  margin-inline-end: auto;
-  padding-inline: 0;
 }
 .timeline-detail-content[aria-busy="true"] {
   filter: blur(4px);
