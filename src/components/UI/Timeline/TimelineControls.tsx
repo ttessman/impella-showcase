@@ -86,29 +86,34 @@ export function TimelineControls({
           }
         >
           <h4 className="timeline-controls-title">Controls</h4>
-          {canPan && (
-            <dl className="timeline-touch-controls">
-              <div>
-                <dt><Icon type="pan-map" size={18} /> Pan</dt>
-                <dd>Drag with two fingers in the overview.</dd>
-              </div>
-              <div>
-                <dt><Icon type="orbit-map" size={18} /> Rotate</dt>
-                <dd>Drag with two or more fingers around a selected marker.</dd>
-              </div>
-              <div>
-                <dt><Icon type="pinch-zoom" size={18} /> Zoom</dt>
-                <dd>Pinch to zoom out or spread two fingers to zoom in.</dd>
-              </div>
-            </dl>
-          )}
-          <p className="timeline-scrub-help">
-            Drag the scrubber to preview milestones. Release to visit, or tap a
-            marker or tick to jump straight there.
-          </p>
-          <p className="timeline-scrub-help">
-            Swipe left or right on the map or details to move between milestones.
-          </p>
+          <dl className="timeline-touch-controls">
+            <div>
+              <dt><Icon type="swipe-left" size={18} /> Swipe</dt>
+              <dd>
+                Swipe left on the map or details to advance. Swipe right to go back.
+              </dd>
+            </div>
+            <div>
+              <dt><Icon type="timeline-scrubber" size={18} /> Scrub</dt>
+              <dd>Drag the scrubber to preview. Release or tap a marker or tick to visit.</dd>
+            </div>
+            {canPan && (
+              <>
+                <div>
+                  <dt><Icon type="pan-map" size={18} /> Pan</dt>
+                  <dd>Drag with two fingers in the overview.</dd>
+                </div>
+                <div>
+                  <dt><Icon type="orbit-map" size={18} /> Rotate</dt>
+                  <dd>Drag with two or more fingers around a selected marker.</dd>
+                </div>
+                <div>
+                  <dt><Icon type="pinch-zoom" size={18} /> Zoom</dt>
+                  <dd>Pinch to zoom out or spread two fingers to zoom in.</dd>
+                </div>
+              </>
+            )}
+          </dl>
         </TimelineDialog>
       </div>
     );

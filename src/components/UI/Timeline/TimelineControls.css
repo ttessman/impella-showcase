@@ -85,10 +85,6 @@
 .timeline-touch-controls dd {
   margin: 0;
 }
-.timeline-scrub-help {
-  margin: var(--space-3) 0 0;
-  font-size: 0.8rem;
-}
 
 .tooltip.timeline-hud-tooltip {
   color: var(--map-ink);

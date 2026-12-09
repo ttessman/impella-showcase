@@ -48,6 +48,8 @@ test("the stacked timeline introduces the project before the first milestone vis
   await expect(dialog).toBeHidden();
   await options.click();
   await expect(dialog.getByRole("heading", { name: "Controls" })).toBeVisible();
+  await expect(dialog.locator("dt").filter({ hasText: "Swipe" }).locator("svg")).toBeVisible();
+  await expect(dialog.getByText("Swipe left on the map", { exact: false })).toBeVisible();
   await expect(dialog.getByText("Drag the scrubber", { exact: false })).toBeVisible();
   await expect(dialog.getByText("Drag with two fingers", { exact: false })).toBeVisible();
   await expect(dialog.getByText("Pinch to zoom out", { exact: false })).toBeVisible();
