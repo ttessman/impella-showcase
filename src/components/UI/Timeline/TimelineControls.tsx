@@ -106,6 +106,9 @@ export function TimelineControls({
             Drag the scrubber to preview milestones. Release to visit, or tap a
             marker or tick to jump straight there.
           </p>
+          <p className="timeline-scrub-help">
+            Swipe left or right on the details panel to move between milestones.
+          </p>
         </TimelineDialog>
       </div>
     );

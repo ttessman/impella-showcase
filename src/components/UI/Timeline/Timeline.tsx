@@ -105,6 +105,7 @@ import {
 import { useFadingValue, useOverlayMotion } from "../../../hooks/useOverlayMotion";
 import { useMilestones } from "../../../hooks/useMilestones";
 import { Button } from "../Button/Button";
+import { IconButton } from "../Button/variants/IconButton";
 import { MilestoneViewer } from "./MilestoneViewer";
 import { MilestoneChanges } from "./MilestoneChanges";
 import { TimelineControls } from "./TimelineControls";
@@ -115,6 +116,7 @@ import "./Timeline.css";
 
 import { useElementSize } from "../../../hooks/useElementSize";
 import { usePreviewPopover } from "../../../hooks/usePreviewPopover";
+import { useTouchSwipe } from "../../../hooks/useTouchSwipe";
 import { SceneBoundary } from "./SceneBoundary";
 import { Icon } from "../Icon/Icon";
 import { assetUrl } from "../../../utils/assets";
@@ -255,6 +257,8 @@ export function Timeline({
   const returning = nav.position.phase === "returning";
   const panel = selected ?? (returning ? closingMilestone : undefined);
   const changesCount = stacked ? (panel?.evidence.length ?? 0) : 0;
+  const showScrollMore = !stacked && moreBelow;
+  const showAdvance = milestones.length > 1 || changesCount > 0;
   const panelOpen = Boolean(selected && (stacked || !helpOpen));
   const previewingPanel = !stacked && panelOpen && Boolean(scrubPreview);
   const detailsMotion = useOverlayMotion(
@@ -263,6 +267,8 @@ export function Timeline({
   );
   const firstMilestone = milestones[0];
   const nextMilestone = milestones[index + 1];
+  const nextTitle = nextMilestone?.label ?? nextMilestone?.title;
+  const nextLabel = nextMilestone ? `Next · ${nextTitle}` : "Back to start";
   useEffect(() => {
     const body = detailBody.current;
     if (!body || !id) return;
@@ -329,6 +335,17 @@ export function Timeline({
       origin.current = undefined;
     }
   }, [nav.position.phase]);
+  const swipeDetails = useTouchSwipe(
+    stacked && hasStops && !helpOpen && !changesFor &&
+      (nav.position.phase === "overview" || inspecting)
+      ? (direction) => {
+          const destination = direction === "previous"
+            ? milestones[index - 1]
+            : nextMilestone ?? (milestones.length > 1 ? firstMilestone : undefined);
+          if (destination) visitMilestone(destination.id);
+        }
+      : undefined,
+  );
   const destinationId = "toId" in nav.position ? nav.position.toId : undefined;
   const destination = milestones.find((m) => m.id === destinationId);
   const movingBetweenStops =
@@ -526,6 +543,7 @@ export function Timeline({
             bodyProps={
               panel
                 ? {
+                    ...swipeDetails,
                     ref: detailBody,
                     tabIndex: 0,
                     role: "group",
@@ -533,14 +551,14 @@ export function Timeline({
                     inert: movingBetweenStops,
                     "aria-busy": movingBetweenStops,
                   }
-                : undefined
+                : swipeDetails
             }
             onDismiss={panel ? close : undefined}
             actions={
               panel ? (
-                (milestones.length > 1 || moreBelow || changesCount > 0) && (
+                (showAdvance || showScrollMore) && (
                   <>
-                    {moreBelow && (
+                    {showScrollMore && (
                       <Button
                         variant="text"
                         size="small"
@@ -557,39 +575,42 @@ export function Timeline({
                         <Icon type="down" size={14} /> Scroll for more
                       </Button>
                     )}
-                    {changesCount > 0 && (
-                      <Button
-                        className="timeline-show-changes"
-                        variant="secondary"
-                        aria-haspopup="dialog"
-                        aria-expanded={changesFor === panel.id}
-                        disabled={returning || movingBetweenStops}
-                        onClick={(event) => {
-                          event.currentTarget.focus({ preventScroll: true });
-                          setChangesFor(panel.id);
-                        }}
-                      >
-                        <Icon type="map-layers" size={14} />
-                        View {changesCount} {changesCount === 1 ? "change" : "changes"}
-                      </Button>
-                    )}
-                    {milestones.length > 1 && (
-                      <Button
-                        className="timeline-advance"
-                        variant="secondary"
-                        disabled={returning || movingBetweenStops}
-                        onClick={() =>
-                          visitMilestone((nextMilestone ?? milestones[0]).id)
-                        }
-                      >
-                        {nextMilestone
-                          ? `Next · ${nextMilestone.label ?? nextMilestone.title}`
-                          : "Back to start"}
-                        <Icon
-                          type={nextMilestone ? "expand" : "reset"}
-                          size={14}
-                        />
-                      </Button>
+                    {showAdvance && (
+                      <div className="timeline-advance timeline-advance-group">
+                        {changesCount > 0 && (
+                          <IconButton
+                            className="timeline-show-changes"
+                            variant="secondary"
+                            label={`View ${changesCount} ${changesCount === 1 ? "change" : "changes"}`}
+                            tooltip={false}
+                            aria-haspopup="dialog"
+                            aria-expanded={changesFor === panel.id}
+                            disabled={returning || movingBetweenStops}
+                            onClick={(event) => {
+                              event.currentTarget.focus({ preventScroll: true });
+                              setChangesFor(panel.id);
+                            }}
+                          >
+                            <Icon type="map-layers" size={16} />
+                          </IconButton>
+                        )}
+                        {milestones.length > 1 && (
+                          <Button
+                            variant="secondary"
+                            aria-label={stacked && nextMilestone ? nextLabel : undefined}
+                            disabled={returning || movingBetweenStops}
+                            onClick={() =>
+                              visitMilestone((nextMilestone ?? firstMilestone).id)
+                            }
+                          >
+                            {stacked && nextMilestone ? nextTitle : nextLabel}
+                            <Icon
+                              type={nextMilestone ? "expand" : "reset"}
+                              size={14}
+                            />
+                          </Button>
+                        )}
+                      </div>
                     )}
                   </>
                 )

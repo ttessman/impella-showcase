@@ -102,7 +102,7 @@ test("the stacked timeline introduces the project before the first milestone vis
   await expect(details).not.toHaveAttribute("inert");
 
   const next = details.getByRole("button", { name: "Next · Foundation" });
-  await expect(next).toHaveCSS("position", "absolute");
+  await expect(next).toHaveText("Foundation");
   const nextBounds = (await next.boundingBox())!;
   expect(nextBounds.y + nextBounds.height).toBeLessThan(
     (await scrubber.boundingBox())!.y,
@@ -113,7 +113,13 @@ test("the stacked timeline introduces the project before the first milestone vis
   await next.click();
   await expect(timeline.getByRole("heading", { name: "Foundation" })).toBeVisible();
   await expect(timeline.locator(".milestone-changes")).toHaveCount(0);
+  await expect(timeline.getByRole("button", { name: "Scroll for more" })).toHaveCount(0);
   const showChanges = timeline.getByRole("button", { name: "View 2 changes" });
+  const changesBounds = (await showChanges.boundingBox())!;
+  const rendererBounds = (await timeline.getByRole("button", { name: "Next · Renderer" }).boundingBox())!;
+  expect(changesBounds.y + changesBounds.height).toBeLessThan((await scrubber.boundingBox())!.y);
+  expect(changesBounds.x + changesBounds.width).toBeLessThan(rendererBounds.x);
+  await expect(showChanges).toHaveText("");
   await showChanges.click();
   const changes = page.getByRole("dialog", { name: "Foundation changes" });
   await expect(changes.getByText("Load screen translations during startup.", { exact: true })).toBeVisible();
@@ -315,6 +321,7 @@ for (const theme of ["light", "dark"]) {
       }),
     ).toBeFocused();
     const next = page.getByRole("button", { name: "Next · Foundation" });
+    await expect(next).toHaveText("Next · Foundation");
     await expect(next).not.toHaveCSS("position", "absolute");
     await next.click();
     const body = page.getByRole("group", { name: "Milestone details" });
@@ -486,6 +493,41 @@ test("clicking a minor tick carries the highlight to the endpoint", async ({
   await expect
     .poll(async () => Number(await stop.getAttribute("data-observed-peaks")))
     .toBeGreaterThan(1);
+});
+
+test("horizontal swipes step through the mobile milestone panels", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "mobile", "Phone viewport with touch input.");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(
+    "/storybook/iframe.html?id=sites-impella-ui-timeline--project-history&viewMode=story",
+  );
+  const body = page.locator(".timeline-detail-content");
+  await expect(page.getByRole("button", { name: "Start with the first milestone" })).toBeEnabled();
+  const session = await page.context().newCDPSession(page);
+
+  async function swipe(dx: number) {
+    const bounds = (await body.boundingBox())!;
+    const x = bounds.x + bounds.width / 2;
+    const y = bounds.y + bounds.height / 2;
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x, y }],
+    });
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: x + dx, y }],
+    });
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  }
+
+  await swipe(-110);
+  await expect(body.getByRole("heading", { name: "Repository opened" })).toBeVisible();
+  await swipe(-110);
+  await expect(body.getByRole("heading", { name: "Foundation" })).toBeVisible();
+  await swipe(110);
+  await expect(body.getByRole("heading", { name: "Repository opened" })).toBeVisible();
 });
 
 test("touch dragging previews the scrubber and release visits the chosen change", async ({

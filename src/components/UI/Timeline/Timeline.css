@@ -213,7 +213,7 @@
     );
   }
   .timeline-map:has(.timeline-canvas) + :is(.timeline-welcome, .timeline-inspector)
-    .timeline-forward:has(.timeline-advance):not(:has(.timeline-scroll-more, .timeline-show-changes)) {
+    .timeline-forward:has(.timeline-advance) {
     margin-block-start: 0;
     padding-block-start: 0;
     border-block-start: 0;
