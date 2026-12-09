@@ -1,6 +1,6 @@
 import * as Popover from "@radix-ui/react-popover";
 import { useRef } from "react";
-import type { ReactElement, ReactNode } from "react";
+import type { CSSProperties, ReactElement, ReactNode, RefObject } from "react";
 
 type Props = {
   label: string;
@@ -12,6 +12,8 @@ type Props = {
   side?: "top" | "right" | "bottom" | "left";
   align?: "start" | "center" | "end";
   className?: string;
+  anchorRef?: RefObject<HTMLElement | null>;
+  style?: CSSProperties;
 };
 
 /** Shared dropdown surface, spacing, dismissal and keyboard/focus behavior. */
@@ -25,11 +27,14 @@ export function Dropdown({
   side = "bottom",
   align = "end",
   className = "",
+  anchorRef,
+  style,
 }: Props) {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange}>
+      {anchorRef && <Popover.Anchor virtualRef={anchorRef} />}
       <Popover.Trigger asChild ref={triggerRef}>
         {trigger}
       </Popover.Trigger>
@@ -37,6 +42,7 @@ export function Dropdown({
         <Popover.Content
           ref={contentRef}
           className={`dropdown dropdown-${variant} ${className}`}
+          style={style}
           aria-label={label}
           side={side}
           align={align}

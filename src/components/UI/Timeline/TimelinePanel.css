@@ -11,9 +11,6 @@
   color: var(--map-ink);
   backdrop-filter: blur(16px);
 }
-.timeline-inspector .milestone-period {
-  padding-inline-end: var(--space-5);
-}
 .timeline-inspector .timeline-dismiss {
   position: absolute;
   inset: var(--space-3) var(--space-3) auto auto;
@@ -100,8 +97,12 @@
   .timeline-inspector .timeline-dismiss {
     display: none;
   }
-  .timeline-inspector .milestone-period {
-    padding-inline-end: 0;
+}
+
+@container (width >= 680px) {
+  .timeline-inspector > .timeline-detail-content {
+    margin-inline-end: calc(var(--space-3) + var(--space-7) + var(--space-2) - var(--timeline-panel-padding));
+    scrollbar-gutter: stable;
   }
 }
 

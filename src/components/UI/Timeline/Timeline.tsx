@@ -420,6 +420,7 @@ export function Timeline({
                 canCancelTravel={canCancelTravel}
                 inspecting={inspecting}
                 hasPanel={Boolean(panel)}
+                previewOnHover={!changesOpen}
                 hasSelection={Boolean(selected)}
                 hasEvidence={milestones.some((milestone) => milestone.evidence.length > 0)}
                 hasMultipleMilestones={milestones.length > 1}
@@ -544,6 +545,7 @@ export function Timeline({
                         }
                         stacked={stacked}
                         width={stageWidth}
+                        panelRef={inspector}
                         open={changesOpen}
                         disabled={returning || movingBetweenStops}
                         onOpenChange={(open) => {

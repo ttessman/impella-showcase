@@ -332,8 +332,11 @@ for (const theme of ["light", "dark"]) {
     await expect(next).toHaveText("Next · Foundation");
     await expect(next).not.toHaveCSS("position", "absolute");
     await next.click();
-    const body = page.getByRole("group", { name: "Milestone details" });
-    const changesTrigger = page.getByRole("button", { name: "View 2 changes" });
+    const foundationDetails = page.getByRole("region", {
+      name: "Establish the native foundation",
+    });
+    const body = foundationDetails.getByRole("group", { name: "Milestone details" });
+    const changesTrigger = foundationDetails.getByRole("button", { name: "View 2 changes" });
     const changes = page.getByRole("dialog", { name: "Foundation changes" });
     await expect(changesTrigger).toHaveText("2 changes");
     await expect(body.getByText("Load screen translations during startup.")).toHaveCount(0);
@@ -344,9 +347,12 @@ for (const theme of ["light", "dark"]) {
     await expect(body).toBeVisible();
     await expect(map.locator("canvas")).toBeVisible();
     const popoverBounds = (await changes.boundingBox())!;
-    expect(popoverBounds.y + popoverBounds.height).toBeLessThan(
-      (await changesTrigger.boundingBox())!.y,
+    expect(popoverBounds.x + popoverBounds.width).toBeLessThan(
+      (await foundationDetails.boundingBox())!.x,
     );
+    await controls.hover();
+    await expect(guide).toBeHidden();
+    await expect(changes).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(changes).toBeHidden();
     await expect(changesTrigger).toBeFocused();
@@ -359,6 +365,9 @@ for (const theme of ["light", "dark"]) {
     await expect
       .poll(() => body.evaluate((el) => el.scrollTop))
       .toBeGreaterThan(0);
+    const scrollBounds = (await body.boundingBox())!;
+    const closeBounds = (await foundationDetails.getByRole("button", { name: "Close details" }).boundingBox())!;
+    expect(scrollBounds.x + scrollBounds.width).toBeLessThan(closeBounds.x);
     expect(await page.evaluate(() => window.scrollY)).toBe(pageScroll);
     await body.focus();
     await page.keyboard.press("Escape");

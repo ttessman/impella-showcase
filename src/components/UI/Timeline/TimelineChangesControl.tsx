@@ -1,3 +1,4 @@
+import type { RefObject } from "react";
 import { Button } from "../Button/Button";
 import { IconButton } from "../Button/variants/IconButton";
 import { Icon } from "../Icon/Icon";
@@ -14,6 +15,7 @@ export function TimelineChangesControl({
   onHighlightEvidence,
   stacked,
   width,
+  panelRef,
   open,
   onOpenChange,
   disabled,
@@ -24,6 +26,7 @@ export function TimelineChangesControl({
   onHighlightEvidence?: (id?: string) => void;
   stacked: boolean;
   width: number;
+  panelRef: RefObject<HTMLDivElement | null>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   disabled: boolean;
@@ -72,7 +75,9 @@ export function TimelineChangesControl({
   return (
     <Dropdown
       label={title}
-      side="top"
+      side="left"
+      anchorRef={panelRef}
+      style={{ width: `min(24rem, ${width * 0.34}px)` }}
       open={open}
       onOpenChange={onOpenChange}
       className="timeline-changes-popover timeline-surface"

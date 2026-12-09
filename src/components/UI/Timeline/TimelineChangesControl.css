@@ -1,9 +1,10 @@
 .dropdown.timeline-changes-popover {
-  width: min(27rem, calc(100vw - 2 * var(--space-3)));
+  max-width: min(calc(100vw - 2 * var(--space-3)), var(--radix-popover-content-available-width));
   padding: var(--space-3);
   border-color: var(--map-rule);
   border-radius: var(--radius-medium);
   overscroll-behavior: contain;
+  container-type: inline-size;
 }
 
 .timeline-changes-heading {
@@ -36,4 +37,11 @@
 .timeline-changes-popover .milestone-log {
   max-block-size: none;
   overflow: visible;
+}
+
+@container (width < 270px) {
+  .timeline-changes-popover .milestone-dates > div {
+    grid-template-columns: 1fr;
+    gap: var(--space-0-5);
+  }
 }
