@@ -198,7 +198,7 @@ for (const width of [393, 440]) {
 }
 
 for (const theme of ["light", "dark"]) {
-  test(`the ${theme} timeline ticks grow from the fade midpoint during preview`, async ({
+  test(`the ${theme} timeline ticks grow from the frame edge during preview`, async ({
     page,
   }, info) => {
     test.skip(
@@ -271,7 +271,7 @@ for (const theme of ["light", "dark"]) {
     const expanded = await bounds();
     expect(await ordinaryHeight()).toBeGreaterThan(restingHeight);
     expect(expanded).toEqual(peek);
-    expect(peek.frameEdge - peek.bottom).toBeCloseTo(12, 2);
+    expect(peek.bottom).toBeCloseTo(peek.frameEdge, 2);
     for (const bottom of peek.tickBottoms)
       expect(bottom).toBeCloseTo(peek.bottom, 2);
     const peak = footer.locator("[data-peak]");
