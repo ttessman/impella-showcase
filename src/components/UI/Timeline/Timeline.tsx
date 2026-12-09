@@ -626,7 +626,7 @@ export function Timeline({
                   disabled={destination !== undefined}
                   onClick={() => visitMilestone(firstMilestone.id)}
                 >
-                  Start with the first milestone
+                  Explore the project
                   <Icon type="expand" size={14} />
                 </Button>
               )
@@ -645,7 +645,7 @@ export function Timeline({
                 }
               />
             ) : (
-              <p>{introduction ?? milestonePrompt}</p>
+              <h3>{introduction ?? milestonePrompt}</h3>
             )}
           </TimelinePanel>
         )}

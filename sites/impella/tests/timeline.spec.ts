@@ -23,6 +23,9 @@ test("the stacked timeline introduces the project before the first milestone vis
   await expect(introduction).toContainText(
     "Follow the Impella native application",
   );
+  const welcomeHeading = introduction.getByRole("heading", { level: 3 });
+  await expect(welcomeHeading).toHaveCSS("text-align", "center");
+  await expect(welcomeHeading).toHaveCSS("font-weight", "600");
   if (info.project.name === "mobile") {
     await expect(page.locator("[data-story-canvas]")).toHaveCSS("padding", "0px");
     await expect(timeline).toHaveCSS("width", `${page.viewportSize()!.width}px`);
@@ -49,6 +52,7 @@ test("the stacked timeline introduces the project before the first milestone vis
   await options.click();
   await expect(dialog.getByRole("heading", { name: "Controls" })).toBeVisible();
   await expect(dialog.locator("dt").filter({ hasText: "Swipe" }).locator("svg")).toBeVisible();
+  await expect(dialog.locator("dt").filter({ hasText: "Scrub" }).locator("svg")).toBeVisible();
   await expect(dialog.getByText("Swipe left on the map", { exact: false })).toBeVisible();
   await expect(dialog.getByText("Drag the scrubber", { exact: false })).toBeVisible();
   await expect(dialog.getByText("Drag with two fingers", { exact: false })).toBeVisible();
@@ -62,7 +66,7 @@ test("the stacked timeline introduces the project before the first milestone vis
   await expect(options).toBeFocused();
 
   const start = introduction.getByRole("button", {
-    name: "Start with the first milestone",
+    name: "Explore the project",
   });
   await expect(start).toHaveClass(/button-secondary/);
   await expect(start).toHaveCSS("position", "absolute");
@@ -152,7 +156,7 @@ for (const width of [393, 440]) {
     await timeline.getByRole("button", { name: "Map options" }).tap();
     await page.getByRole("button", { name: "Reset view" }).tap();
     await introduction
-      .getByRole("button", { name: "Start with the first milestone" })
+      .getByRole("button", { name: "Explore the project" })
       .tap();
     await expect(timeline).toHaveAttribute("data-phase", "inspecting");
 
@@ -507,7 +511,7 @@ test("touch swipes navigate milestones on the map and details at both layout wid
   );
   const body = page.locator(".timeline-detail-content");
   const map = page.locator(".timeline-canvas[data-touch-swipe]");
-  await expect(page.getByRole("button", { name: "Start with the first milestone" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Explore the project" })).toBeEnabled();
   const session = await page.context().newCDPSession(page);
 
   async function swipe(dx: number, surface = body) {
@@ -535,7 +539,7 @@ test("touch swipes navigate milestones on the map and details at both layout wid
   await page.setViewportSize({ width: 860, height: 852 });
   await page.reload();
   await expect(map.locator("canvas")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Start with the first milestone" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Explore the project" })).toBeHidden();
   await swipe(-110, map);
   await expect(body.getByRole("heading", { name: "Repository opened" })).toBeVisible();
   await swipe(-110, map);
@@ -552,7 +556,7 @@ test("touch dragging previews the scrubber and release visits the chosen change"
   await page.goto(
     "/storybook/iframe.html?id=sites-impella-ui-timeline--project-history&viewMode=story",
   );
-  await page.getByRole("button", { name: "Start with the first milestone" }).tap();
+  await page.getByRole("button", { name: "Explore the project" }).tap();
   const details = page.locator(".timeline-inspector");
   await expect(details.getByRole("heading", { name: "Repository opened" })).toBeVisible();
 
