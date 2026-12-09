@@ -689,6 +689,8 @@ test("scrubbing previews change copy in the heading and visiting clears it", asy
     ? details.getByRole("group", { name: "Milestone changes" })
     : page.getByRole("dialog", { name: "Foundation changes" });
   await expect(changes.locator("[data-highlighted]")).toContainText(summary);
+  await expect(changes.getByText("My change", { exact: true })).toHaveCount(1);
+  await expect(changes.locator("[data-highlighted] small")).toHaveText("My change");
   if (inline) {
     await expect(changes).toBeFocused();
     await expect(details.locator("h3")).toHaveText("Foundation");

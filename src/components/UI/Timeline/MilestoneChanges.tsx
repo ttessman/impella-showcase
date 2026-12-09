@@ -30,15 +30,18 @@ export function MilestoneChanges({
   const sharedSource = m.evidence.every(
     (change) => change.sourceId === singleSource,
   );
+  const allPersonal =
+    m.evidence.length > 0 &&
+    m.evidence.every((change) => change.personalContribution);
   return (
     <div className="milestone-changes">
       <div className="milestone-changes-heading">
         <h4 id={changesHeading}>
           {m.evidence.length} {m.evidence.length === 1 ? "change" : "changes"}
         </h4>
-        {m.evidence.some((change) => change.personalContribution) && (
-          <span className="milestone-key">
-            <Icon type="contribution" size={12} /> My changes
+        {allPersonal && (
+          <span className="milestone-attribution">
+            {m.evidence.length === 1 ? "My change" : "My changes"}
           </span>
         )}
       </div>
@@ -54,6 +57,12 @@ export function MilestoneChanges({
         <dl className="milestone-dates">
           {m.evidence.map((change) => {
             const href = timelineCommitHref(change.commitUrl);
+            const context = [
+              !sharedSource && sourceLabel(change.sourceId),
+              !allPersonal && change.personalContribution && "My change",
+            ]
+              .filter(Boolean)
+              .join(" · ");
             const date = (
               <time dateTime={change.date}>{timelineDate(change.date)}</time>
             );
@@ -86,12 +95,6 @@ export function MilestoneChanges({
                 onBlur={onHighlightEvidence ? () => setFocused(undefined) : undefined}
               >
                 <dt>
-                  {change.personalContribution && (
-                    <span className="milestone-credit">
-                      <Icon type="contribution" size={12} />
-                      <span className="sr-only">My change. </span>
-                    </span>
-                  )}
                   {onHighlightEvidence ? (
                     <Button
                       variant="text"
@@ -124,9 +127,7 @@ export function MilestoneChanges({
                   ) : (
                     change.summary
                   )}
-                  {!sharedSource && (
-                    <small>{sourceLabel(change.sourceId)}</small>
-                  )}
+                  {context && <small>{context}</small>}
                 </dd>
               </div>
             );
