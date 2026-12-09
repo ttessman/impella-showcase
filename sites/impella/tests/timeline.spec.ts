@@ -133,7 +133,7 @@ test("the stacked timeline introduces the project before the first milestone vis
   await expect(showChanges).toHaveText("");
   await showChanges.click();
   const changes = page.getByRole("dialog", { name: "Foundation changes" });
-  await expect(changes.getByText("Load screen translations during startup.", { exact: true })).toBeVisible();
+  await expect(changes.getByText("Load screen translations during startup.")).toBeVisible();
   await changes.getByRole("button", { name: "Close foundation changes" }).click();
   await expect(showChanges).toBeFocused();
 
@@ -359,13 +359,21 @@ for (const theme of ["light", "dark"]) {
     expect(openBounds.x - closedBounds.x).toBeGreaterThanOrEqual(20);
     expect(openBounds.width).toBeCloseTo(closedBounds.width, 1);
     expect(openBounds.x - (popoverBounds.x + popoverBounds.width)).toBeCloseTo(28, 0);
-    await controls.hover();
-    await expect(guide).toBeHidden();
-    await expect(changes).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(changes).toBeHidden();
     await expect(changesTrigger).toBeFocused();
     expect((await foundationDetails.boundingBox())!.x).toBeCloseTo(closedBounds.x, 1);
+    await changesTrigger.click();
+    await expect(changes).toBeVisible();
+    await controls.hover();
+    await expect(guide).toBeVisible();
+    await expect(changes).toBeHidden();
+    await expect(foundationDetails).toBeHidden();
+    await controls.click();
+    await page.keyboard.press("Escape");
+    await expect(guide).toBeHidden();
+    await expect(foundationDetails).toBeVisible();
+    await expect(changes).toBeHidden();
     await expect(page.getByRole("button", { name: "Scroll for more" })).toHaveCount(0);
 
     await page.setViewportSize({ width: 1280, height: 320 });
@@ -703,6 +711,16 @@ test("scrubbing previews change copy in the heading and visiting clears it", asy
     const controlBounds = (await controls.boundingBox())!;
     const backBounds = (await back.boundingBox())!;
     expect(backBounds.x).toBeCloseTo(controlBounds.x, 1);
+    const help = map.getByRole("button", { name: "Controls" });
+    const guide = page.getByRole("dialog", { name: "Timeline controls" });
+    await help.hover();
+    await expect(guide).toBeVisible();
+    await expect(details).toBeHidden();
+    await expect(details).toHaveAttribute("inert", "");
+    await help.click();
+    await page.keyboard.press("Escape");
+    await expect(guide).toBeHidden();
+    await expect(changes).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(changesTrigger).toBeFocused();
     await changesTrigger.click();

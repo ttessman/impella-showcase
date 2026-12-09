@@ -16,7 +16,6 @@ type TimelineControlsProps = {
   canCancelTravel: boolean;
   inspecting: boolean;
   hasPanel: boolean;
-  previewOnHover: boolean;
   hasSelection: boolean;
   hasEvidence: boolean;
   hasMultipleMilestones: boolean;
@@ -32,7 +31,6 @@ export function TimelineControls({
   canCancelTravel,
   inspecting,
   hasPanel,
-  previewOnHover,
   hasSelection,
   hasEvidence,
   hasMultipleMilestones,
@@ -142,10 +140,10 @@ export function TimelineControls({
           asChild
           ref={helpTrigger}
           onPointerEnter={(event) => {
-            if (previewOnHover && event.pointerType === "mouse") showHelp();
+            if (event.pointerType === "mouse") showHelp();
           }}
           onPointerLeave={scheduleHelpClose}
-          onFocus={previewOnHover ? focusHelp : undefined}
+          onFocus={focusHelp}
           onBlur={(event) => {
             if (!helpContent.current?.contains(event.relatedTarget))
               closeHelp();

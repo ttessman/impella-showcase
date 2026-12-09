@@ -272,7 +272,11 @@ export function Timeline({
   const showingChanges = inlineChanges && inspecting && Boolean(
     selected && (reduced ? requestedFace : flippedFor) === selected.id,
   );
-  const changesPeek = !stacked && !inlineChanges && changesOpen;
+  const changesPeek = !stacked && !inlineChanges && changesOpen && !helpOpen;
+  if (helpOpen && changesOpen && !stacked && !inlineChanges) {
+    setChangesFor(undefined);
+    setHighlight(undefined);
+  }
   const onChangeHighlight = active && visible && !failed ? highlightEvidence : undefined;
   useEffect(() => {
     if (visibleFace.current === requestedFace) return;
@@ -312,7 +316,7 @@ export function Timeline({
     detailBody.current.focus({ preventScroll: true });
   }, [showingChanges]);
   const showAdvance = milestones.length > 1 || hasChanges;
-  const hideForHelp = helpOpen && !changesOpen;
+  const hideForHelp = !stacked && helpOpen;
   const panelOpen = Boolean(selected && (stacked || !hideForHelp));
   const previewingPanel = !stacked && panelOpen && !changesOpen && Boolean(scrubPreview);
   const detailsMotion = useOverlayMotion(
@@ -415,6 +419,7 @@ export function Timeline({
       aria-label={title}
       onKeyDown={(e) => {
         if (!e.currentTarget.contains(e.target as Node)) return;
+        if (helpOpen) return;
         if (e.key === "Escape" && canCancelTravel) {
           e.preventDefault();
           nav.cancelTransition();
@@ -479,7 +484,6 @@ export function Timeline({
                 canCancelTravel={canCancelTravel}
                 inspecting={inspecting}
                 hasPanel={Boolean(panel)}
-                previewOnHover={!changesOpen}
                 hasSelection={Boolean(selected)}
                 hasEvidence={milestones.some((milestone) => milestone.evidence.length > 0)}
                 hasMultipleMilestones={milestones.length > 1}
@@ -608,7 +612,7 @@ export function Timeline({
                         panelRef={inspector}
                         inlineBodyId={inlineChanges ? detailBodyId : undefined}
                         inlineTriggerRef={changesTrigger}
-                        open={inlineChanges ? showingChanges : changesOpen}
+                        open={inlineChanges ? showingChanges : stacked ? changesOpen : changesPeek}
                         disabled={returning || movingBetweenStops}
                         onOpenChange={(open) => {
                           if (open) closeHelp();
