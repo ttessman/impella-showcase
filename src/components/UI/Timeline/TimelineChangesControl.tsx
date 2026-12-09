@@ -16,6 +16,8 @@ export function TimelineChangesControl({
   stacked,
   width,
   panelRef,
+  inlineBodyId,
+  inlineTriggerRef,
   open,
   onOpenChange,
   disabled,
@@ -27,6 +29,8 @@ export function TimelineChangesControl({
   stacked: boolean;
   width: number;
   panelRef: RefObject<HTMLDivElement | null>;
+  inlineBodyId?: string;
+  inlineTriggerRef?: RefObject<HTMLButtonElement | null>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   disabled: boolean;
@@ -34,6 +38,27 @@ export function TimelineChangesControl({
   const count = milestone.evidence.length;
   const countLabel = `${count} ${count === 1 ? "change" : "changes"}`;
   const title = `${milestone.label ?? milestone.title} changes`;
+
+  if (inlineBodyId) {
+    return (
+      <Button
+        ref={inlineTriggerRef}
+        variant="secondary"
+        aria-label={open ? undefined : `View ${countLabel}`}
+        aria-controls={inlineBodyId}
+        aria-expanded={open}
+        disabled={disabled}
+        onClick={(event) => {
+          event.currentTarget.focus({ preventScroll: true });
+          onOpenChange(!open);
+        }}
+      >
+        <Icon type={open ? "collapse" : "map-layers"} size={14} />
+        {open ? "Back to details" : countLabel}
+      </Button>
+    );
+  }
+
   const changes = (
     <MilestoneChanges
       milestone={milestone}
@@ -76,8 +101,9 @@ export function TimelineChangesControl({
     <Dropdown
       label={title}
       side="left"
+      sideOffset={28}
       anchorRef={panelRef}
-      style={{ width: `min(24rem, ${width * 0.34}px)` }}
+      style={{ width: `min(21rem, ${width * 0.3}px)` }}
       open={open}
       onOpenChange={onOpenChange}
       className="timeline-changes-popover timeline-surface"

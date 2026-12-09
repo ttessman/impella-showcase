@@ -8,6 +8,7 @@ export function MilestoneViewer({
   sources,
   endNote,
   showChanges = true,
+  changesOnly = false,
   selectedEvidenceId,
   onHighlightEvidence,
 }: {
@@ -15,6 +16,7 @@ export function MilestoneViewer({
   sources: readonly TimelineSource[];
   endNote?: string;
   showChanges?: boolean;
+  changesOnly?: boolean;
   selectedEvidenceId?: string;
   onHighlightEvidence?: (id?: string) => void;
 }) {
@@ -25,16 +27,20 @@ export function MilestoneViewer({
         {m.end !== m.start && ` – ${timelineMonth(m.end)}`}
       </div>
       <h3>{m.label ?? m.title}</h3>
-      <p>{m.outcome}</p>
-      {endNote && <p className="milestone-end-note">{endNote}</p>}
-      {m.contribution && (
-        <section className="milestone-contribution">
-          <h4>My contribution</h4>
-          <p>{m.contribution.statement}</p>
-          <small>{m.contribution.support}</small>
-        </section>
+      {!changesOnly && (
+        <>
+          <p>{m.outcome}</p>
+          {endNote && <p className="milestone-end-note">{endNote}</p>}
+          {m.contribution && (
+            <section className="milestone-contribution">
+              <h4>My contribution</h4>
+              <p>{m.contribution.statement}</p>
+              <small>{m.contribution.support}</small>
+            </section>
+          )}
+        </>
       )}
-      {showChanges && m.evidence.length > 0 && (
+      {(showChanges || changesOnly) && m.evidence.length > 0 && (
         <MilestoneChanges
           milestone={m}
           sources={sources}

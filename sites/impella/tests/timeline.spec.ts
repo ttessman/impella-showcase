@@ -208,7 +208,7 @@ for (const theme of ["light", "dark"]) {
     await page.setViewportSize({ width: 1280, height: 480 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(
-      `/storybook/iframe.html?id=sites-impella-ui-timeline--project-history&viewMode=story&globals=theme:${theme}`,
+      `/storybook/iframe.html?id=sites-impella-ui-timeline--changes-side-peek&viewMode=story&globals=theme:${theme}`,
     );
     const map = page.locator(".timeline-map");
     const footer = map.getByRole("navigation", { name: "Milestone timeline" });
@@ -349,20 +349,23 @@ for (const theme of ["light", "dark"]) {
     await expect(body.getByText("Load screen translations during startup.")).toHaveCount(0);
     await changesTrigger.hover();
     await expect(changes).toBeHidden();
+    const closedBounds = (await foundationDetails.boundingBox())!;
     await changesTrigger.click();
     await expect(changes.getByText("Load screen translations during startup.")).toBeVisible();
     await expect(body).toBeVisible();
     await expect(map.locator("canvas")).toBeVisible();
     const popoverBounds = (await changes.boundingBox())!;
-    expect(popoverBounds.x + popoverBounds.width).toBeLessThan(
-      (await foundationDetails.boundingBox())!.x,
-    );
+    const openBounds = (await foundationDetails.boundingBox())!;
+    expect(openBounds.x - closedBounds.x).toBeGreaterThanOrEqual(20);
+    expect(openBounds.width).toBeCloseTo(closedBounds.width, 1);
+    expect(openBounds.x - (popoverBounds.x + popoverBounds.width)).toBeCloseTo(28, 0);
     await controls.hover();
     await expect(guide).toBeHidden();
     await expect(changes).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(changes).toBeHidden();
     await expect(changesTrigger).toBeFocused();
+    expect((await foundationDetails.boundingBox())!.x).toBeCloseTo(closedBounds.x, 1);
     await expect(page.getByRole("button", { name: "Scroll for more" })).toHaveCount(0);
 
     await page.setViewportSize({ width: 1280, height: 320 });
@@ -675,14 +678,31 @@ test("scrubbing previews change copy in the heading and visiting clears it", asy
   const details = page.locator(".timeline-inspector");
   await expect(details.locator("h3")).toHaveText("Foundation");
   const changesTrigger = details.getByRole("button", { name: "View 2 changes" });
+  const inline = info.project.name !== "mobile";
+  const detailsBounds = (await details.boundingBox())!;
   if (info.project.name === "mobile") {
     await changesTrigger.tap();
   } else {
     await changesTrigger.click();
   }
-  const changes = page.getByRole("dialog", { name: "Foundation changes" });
+  const changes = inline
+    ? details.getByRole("group", { name: "Milestone changes" })
+    : page.getByRole("dialog", { name: "Foundation changes" });
   await expect(changes.locator("[data-highlighted]")).toContainText(summary);
-  await changes.getByRole("button", { name: "Close foundation changes" }).click();
+  if (inline) {
+    await expect(changes).toBeFocused();
+    await expect(details.locator("h3")).toHaveText("Foundation");
+    await expect(details.getByText("My contribution")).toHaveCount(0);
+    await expect(page.getByRole("dialog", { name: "Foundation changes" })).toHaveCount(0);
+    expect(await details.boundingBox()).toEqual(detailsBounds);
+    await page.keyboard.press("Escape");
+    await expect(changesTrigger).toBeFocused();
+    await changesTrigger.click();
+    await details.getByRole("button", { name: "Back to details" }).click();
+    await expect(details.getByText("My contribution")).toBeVisible();
+  } else {
+    await changes.getByRole("button", { name: "Close foundation changes" }).click();
+  }
   await expect(subhead).toHaveCount(0);
   if (info.project.name !== "mobile") {
     await leaveRail();

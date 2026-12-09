@@ -105,6 +105,12 @@
     scrollbar-gutter: stable;
   }
 }
+@container (680px <= width < 1160px) {
+  .timeline-advance-group {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
 
 /* On arrival focus names the region. Mark its heading for keyboard users. */
 .timeline-inspector:focus {
@@ -113,6 +119,10 @@
 .timeline-inspector:focus-visible .milestone-period {
   box-shadow: inset var(--space-0-5) 0 var(--map-ink);
   padding-inline-start: var(--space-2);
+}
+.timeline-inspector[data-changes-view] .milestone-log {
+  max-block-size: none;
+  overflow: visible;
 }
 @media (hover: hover) {
   :is(.timeline-stage, .timeline-dialog, .timeline-changes-popover) :is(.timeline-forward button, .timeline-dismiss):hover {

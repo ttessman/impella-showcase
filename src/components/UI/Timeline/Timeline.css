@@ -171,7 +171,20 @@
     width: min(39%, 530px);
     right: 3%;
     max-height: 90%;
+  }
+  .timeline-map:has(.timeline-canvas) + .timeline-inspector[data-changes-peek] {
+    right: max(var(--space-2), calc(3% - var(--space-6)));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .timeline-map:has(.timeline-canvas) + .timeline-inspector {
+      transition: right 180ms ease-out;
     }
+  }
+}
+@container (680px <= width < 1160px) {
+  .timeline-map:has(.timeline-canvas) + .timeline-inspector {
+    width: min(46%, 440px);
+  }
 }
 @media (max-width: 720px) {
   .timeline-stage {

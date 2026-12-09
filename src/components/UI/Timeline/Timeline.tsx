@@ -94,16 +94,19 @@ export type TimelineProps = TimelineAppearance & {
   sources: readonly TimelineSource[];
   milestones: readonly Milestone[];
   presets?: TimelinePresets;
+  desktopChanges?: "flip" | "peek";
 };
 
 import {
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   lazy,
   Suspense,
 } from "react";
+import { flushSync } from "react-dom";
 import { useFadingValue, useOverlayMotion } from "../../../hooks/useOverlayMotion";
 import { useMilestones } from "../../../hooks/useMilestones";
 import { Button } from "../Button/Button";
@@ -136,6 +139,7 @@ export function Timeline({
   milestones,
   sources,
   presets,
+  desktopChanges = "flip",
   scene,
   marker,
 }: TimelineProps) {
@@ -224,10 +228,13 @@ export function Timeline({
   const origin = useRef<string | undefined>(undefined);
   const stage = useRef<HTMLDivElement>(null);
   const { width: stageWidth } = useElementSize(stage);
-  // Match the container query that switches the panel under the map.
+  // Match the container queries for stacked and compact desktop panels.
   const stacked = stageWidth < 680;
+  const inlineChanges = !stacked && (desktopChanges === "flip" || stageWidth < 1160);
   const inspector = useRef<HTMLDivElement>(null);
   const detailBody = useRef<HTMLDivElement>(null);
+  const detailBodyId = useId();
+  const changesTrigger = useRef<HTMLButtonElement>(null);
   const rail = useRef<HTMLElement>(null);
   const [railSize, setRailSize] = useState({ width: 0, height: 0 });
   const hasStops = ready && milestones.length > 0;
@@ -259,6 +266,51 @@ export function Timeline({
   const panel = selected ?? (returning ? closingMilestone : undefined);
   const hasChanges = Boolean(panel?.evidence.length);
   const changesOpen = Boolean(selected && changesFor === selected.id);
+  const requestedFace = inlineChanges && changesOpen ? selected?.id : undefined;
+  const visibleFace = useRef<string | undefined>(undefined);
+  const [flippedFor, setFlippedFor] = useState<string>();
+  const showingChanges = inlineChanges && inspecting && Boolean(
+    selected && (reduced ? requestedFace : flippedFor) === selected.id,
+  );
+  const changesPeek = !stacked && !inlineChanges && changesOpen;
+  const onChangeHighlight = active && visible && !failed ? highlightEvidence : undefined;
+  useEffect(() => {
+    if (visibleFace.current === requestedFace) return;
+    const panel = inspector.current;
+    const showFace = () => {
+      visibleFace.current = requestedFace;
+      setFlippedFor(requestedFace);
+    };
+    if (!panel || reduced || !inlineChanges || !inspecting) {
+      showFace();
+      return;
+    }
+    const direction = requestedFace ? 1 : -1;
+    const edge = (angle: number) => `perspective(1100px) rotateY(${angle}deg)`;
+    const outgoing = panel.animate(
+      [{ transform: edge(0) }, { transform: edge(-90 * direction) }],
+      { duration: 140, easing: "ease-in", fill: "forwards" },
+    );
+    let incoming: Animation | undefined;
+    outgoing.onfinish = () => {
+      // The edge hides the content change, including the footer controls.
+      flushSync(showFace);
+      incoming = panel.animate(
+        [{ transform: edge(90 * direction) }, { transform: edge(0) }],
+        { duration: 170, easing: "ease-out" },
+      );
+      outgoing.cancel();
+    };
+    return () => {
+      outgoing.cancel();
+      incoming?.cancel();
+    };
+  }, [requestedFace, reduced, inlineChanges, inspecting]);
+  useEffect(() => {
+    if (!showingChanges || !detailBody.current) return;
+    detailBody.current.scrollTop = 0;
+    detailBody.current.focus({ preventScroll: true });
+  }, [showingChanges]);
   const showAdvance = milestones.length > 1 || hasChanges;
   const hideForHelp = helpOpen && !changesOpen;
   const panelOpen = Boolean(selected && (stacked || !hideForHelp));
@@ -371,6 +423,12 @@ export function Timeline({
         if (!inspecting || !selected) return;
         if (e.key === "Escape") {
           e.preventDefault();
+          if (inlineChanges && changesOpen) {
+            setChangesFor(undefined);
+            setHighlight(undefined);
+            changesTrigger.current?.focus({ preventScroll: true });
+            return;
+          }
           close();
         }
         if (e.key === "ArrowRight") {
@@ -512,6 +570,8 @@ export function Timeline({
             variant={panel ? "details" : "welcome"}
             {...(panel ? detailsMotion : undefined)}
             data-scrubbing={panel && previewingPanel ? true : undefined}
+            data-changes-peek={changesPeek || undefined}
+            data-changes-view={showingChanges || undefined}
             ref={panel ? inspector : undefined}
             data-state={panel ? (panelOpen ? "open" : "closed") : undefined}
             aria-hidden={panel ? !panelOpen || previewingPanel : undefined}
@@ -522,10 +582,11 @@ export function Timeline({
               panel
                 ? {
                     ...swipeMilestones,
+                    id: detailBodyId,
                     ref: detailBody,
                     tabIndex: 0,
                     role: "group",
-                    "aria-label": "Milestone details",
+                    "aria-label": showingChanges ? "Milestone changes" : "Milestone details",
                     inert: movingBetweenStops,
                     "aria-busy": movingBetweenStops,
                   }
@@ -541,16 +602,17 @@ export function Timeline({
                         milestone={panel}
                         sources={sources}
                         selectedEvidenceId={chosenId}
-                        onHighlightEvidence={
-                          active && visible && !failed ? highlightEvidence : undefined
-                        }
+                        onHighlightEvidence={onChangeHighlight}
                         stacked={stacked}
                         width={stageWidth}
                         panelRef={inspector}
-                        open={changesOpen}
+                        inlineBodyId={inlineChanges ? detailBodyId : undefined}
+                        inlineTriggerRef={changesTrigger}
+                        open={inlineChanges ? showingChanges : changesOpen}
                         disabled={returning || movingBetweenStops}
                         onOpenChange={(open) => {
                           if (open) closeHelp();
+                          else setHighlight(undefined);
                           setChangesFor(open ? panel.id : undefined);
                         }}
                       />
@@ -592,6 +654,9 @@ export function Timeline({
                 milestone={panel}
                 endNote={panel.id === last?.id ? endNote : undefined}
                 showChanges={false}
+                changesOnly={showingChanges}
+                selectedEvidenceId={chosenId}
+                onHighlightEvidence={onChangeHighlight}
                 sources={sources}
               />
             ) : (

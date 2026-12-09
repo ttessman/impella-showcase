@@ -23,6 +23,10 @@ export const ProjectHistory: StoryObj<typeof meta> = {
   },
 };
 
+export const ChangesSidePeek: StoryObj<typeof meta> = {
+  args: { desktopChanges: "peek" },
+};
+
 export const SignInToHandoff: StoryObj<typeof meta> = {
   args: {
     milestones: history.milestones.filter(

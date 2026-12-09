@@ -13,6 +13,7 @@ type Props = {
   align?: "start" | "center" | "end";
   className?: string;
   anchorRef?: RefObject<HTMLElement | null>;
+  sideOffset?: number;
   style?: CSSProperties;
 };
 
@@ -28,6 +29,7 @@ export function Dropdown({
   align = "end",
   className = "",
   anchorRef,
+  sideOffset = 4,
   style,
 }: Props) {
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -46,7 +48,8 @@ export function Dropdown({
           aria-label={label}
           side={side}
           align={align}
-          sideOffset={4}
+          sideOffset={sideOffset}
+          updatePositionStrategy={anchorRef ? "always" : "optimized"}
           collisionPadding={12}
           onOpenAutoFocus={(event) => {
             event.preventDefault();
