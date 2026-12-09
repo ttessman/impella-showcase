@@ -700,10 +700,7 @@ test("scrubbing previews change copy in the heading and visiting clears it", asy
     await expect(controls.getByRole("button")).toHaveCount(1);
     const controlBounds = (await controls.boundingBox())!;
     const backBounds = (await back.boundingBox())!;
-    expect(backBounds.x + backBounds.width).toBeCloseTo(
-      controlBounds.x + controlBounds.width,
-      1,
-    );
+    expect(backBounds.x).toBeCloseTo(controlBounds.x, 1);
     await page.keyboard.press("Escape");
     await expect(changesTrigger).toBeFocused();
     await changesTrigger.click();
