@@ -258,6 +258,10 @@ for (const theme of ["light", "dark"]) {
     const ordinaryHeight = () =>
       ordinaryTick.evaluate((tick) => tick.getBoundingClientRect().height);
     const restingHeight = await ordinaryHeight();
+    const fadeHeight = await footer.evaluate((element) =>
+      parseFloat(getComputedStyle(element, "::before").blockSize),
+    );
+    expect(fadeHeight).toBeCloseTo(restingHeight, 2);
     expect(peek.bottom).toBeLessThanOrEqual(peek.viewport);
     expect(peek.rulerHeight).toBe(40);
     expect(peek.bottom - peek.top).toBeLessThan(58);

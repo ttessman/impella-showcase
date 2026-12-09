@@ -32,7 +32,6 @@
     calc(100dvh - var(--reading-header-offset, 0px) - 2 * var(--space-6) - 2px)
   );
   --timeline-stack-height: calc(var(--timeline-map-height) + 26rem);
-  --timeline-ruler-fade: var(--space-6);
   --timeline-stacked-fade: var(--space-3);
   position: relative;
   container-type: inline-size;
@@ -305,7 +304,7 @@
   content: "";
   position: absolute;
   inset: auto 0 0;
-  block-size: var(--timeline-ruler-fade);
+  block-size: var(--timeline-tick-height);
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(to bottom, transparent, var(--map-hud));
