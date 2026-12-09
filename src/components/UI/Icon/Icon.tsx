@@ -6,6 +6,7 @@ import {
   InfoCircledIcon,
   LayersIcon,
   MoonIcon,
+  MoveIcon,
   ArrowDownIcon,
   ArrowTopRightIcon,
   ArrowUpIcon,
@@ -22,6 +23,8 @@ import {
   PlusIcon,
   QuestionMarkCircledIcon,
   ResetIcon,
+  RotateCounterClockwiseIcon,
+  SizeIcon,
   ViewHorizontalIcon,
   ViewVerticalIcon,
 } from "@radix-ui/react-icons";
@@ -30,6 +33,9 @@ import {
 const ICON_KEYWORDS = [
   [TargetIcon, ["contribution"]],
   [Crosshair2Icon, ["recenter-view"]],
+  [MoveIcon, ["pan-map"]],
+  [RotateCounterClockwiseIcon, ["orbit-map"]],
+  [SizeIcon, ["pinch-zoom"]],
   [SunIcon, ["sun", "light-mode"]],
   [Half2Icon, ["dark-mode"]],
   [InfoCircledIcon, ["info"]],

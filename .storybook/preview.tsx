@@ -30,6 +30,7 @@ const preview: Preview = {
           theme={context.globals.theme}
           site={site?.id ?? "shared"}
           bundles={site?.bundles}
+          mobileEdgeToEdge={context.parameters.mobileEdgeToEdge === true}
         >
           <Story />
         </PreviewFrame>

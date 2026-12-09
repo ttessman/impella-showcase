@@ -29,6 +29,7 @@ const vertexLine =
   "#include <begin_vertex>\nvHeight = position.y; vGround=position.xz;";
 export function RidgeScene({
   milestones,
+  stacked = false,
   showIntro = true,
   position,
   Marker,
@@ -165,6 +166,24 @@ export function RidgeScene({
       ),
     [milestones],
   );
+  const trailOverview = useMemo(() => {
+    const startProgress = stops[0] ?? 0.07;
+    const start = route.getPointAt(startProgress);
+    const ahead = route.getPointAt(Math.min(
+      stops[2] ?? stops[1] ?? 0.8,
+      startProgress + 0.3,
+    ));
+    const forward = ahead.clone().sub(start).setY(0).normalize();
+    const sideways = new Vector3(-forward.z, 0, forward.x);
+    const distance = Math.max(4.5, start.distanceTo(ahead) * 0.9);
+    const eye = start.clone()
+      .addScaledVector(forward, -distance)
+      .addScaledVector(sideways, distance * 0.3);
+    eye.y = Math.max(start.y + 4.8, ridgeElevation(eye.x, eye.z) + 3);
+    const aim = start.clone().lerp(ahead, 0.53);
+    aim.y += 0.42;
+    return { eye, aim };
+  }, [route, stops]);
 
   // Stop on mesh rings so the visible tube starts and ends exactly at authored points.
   const evidenceStops = useMemo(() => {
@@ -206,6 +225,7 @@ export function RidgeScene({
     rotation: new Quaternion(),
     fogMix: 0,
     fromFog: 0,
+    fromZoom: 1,
   });
   const look = useRef(new Vector3());
   const near = useMemo(() => new Color(palette.haze), [palette.haze]);
@@ -232,6 +252,7 @@ export function RidgeScene({
       motion.rotation.copy(camera.quaternion);
       motion.aim.copy(look.current);
       motion.fromFog = motion.fogMix;
+      motion.fromZoom = camera instanceof PerspectiveCamera ? camera.zoom : 1;
       motion.settledHike = null;
     } else if (pending) {
       const nextTime = motion.time + dt;
@@ -254,8 +275,8 @@ export function RidgeScene({
       pending && !reducedMotion ? Math.min(1, motion.time / duration) : 1;
     const eased = MathUtils.smoothstep(fraction, 0, 1);
     const aspect = size.width / size.height;
-    const overviewEye = new Vector3(0.2, 4.3, Math.max(11.5, 35 / aspect));
-    const overviewAim = new Vector3(0, 1.16, 0);
+    const overviewEye = stacked ? trailOverview.eye : new Vector3(0.2, 4.3, Math.max(11.5, 35 / aspect));
+    const overviewAim = stacked ? trailOverview.aim : new Vector3(0, 1.16, 0);
     const parked = motion.settledHike;
     const fade = pending && motion.fading && !reducedMotion;
     const veil = fade
@@ -363,11 +384,16 @@ export function RidgeScene({
       look.current.lerpVectors(motion.aim, aim, eased);
       camera.lookAt(look.current);
     }
+    let zoom = MathUtils.lerp(motion.fromZoom, 1, eased);
     if (!pending) {
       const pivot = selected
         ? route.getPointAt(target).add(new Vector3(0, 0.27, 0))
         : overviewAim;
-      applyDrag(look.current, pivot, dt);
+      zoom = applyDrag(look.current, pivot, dt);
+    }
+    if (camera instanceof PerspectiveCamera && camera.zoom !== zoom) {
+      camera.zoom = zoom;
+      camera.updateProjectionMatrix();
     }
     motion.fogMix = MathUtils.lerp(motion.fromFog, selected ? 1 : 0, eased);
     // The vertex shader converts this pixel radius to world units at each point along the trail.

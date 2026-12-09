@@ -1,0 +1,140 @@
+.timeline-inspector {
+  background: var(--surface-card);
+}
+
+:is(.timeline-welcome, .timeline-inspector) {
+  padding: var(--timeline-panel-padding);
+  position: relative;
+}
+.timeline-inspector {
+  border-radius: 14px;
+  color: var(--map-ink);
+  backdrop-filter: blur(16px);
+}
+.timeline-inspector .milestone-period {
+  padding-inline-end: var(--space-5);
+}
+.timeline-inspector .timeline-dismiss {
+  position: absolute;
+  inset: var(--space-3) var(--space-3) auto auto;
+}
+.timeline-forward {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-2);
+  border-top: 1px solid var(--map-rule);
+  padding-top: var(--space-3);
+  align-items: center;
+  justify-content: flex-end;
+}
+.timeline-forward button {
+  color: inherit;
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  font-size: 0.83rem;
+  text-decoration: none;
+  min-height: 29px;
+  line-height: 1.2;
+}
+.timeline-forward .button-secondary {
+  border: 1px solid var(--map-rule);
+  border-radius: 99px;
+  background: var(--timeline-action-surface, transparent);
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+}
+.timeline-inspector time,
+.timeline-inspector summary,
+.timeline-inspector p,
+.timeline-inspector h3,
+.timeline-inspector table {
+  color: inherit;
+}
+
+.timeline-welcome {
+  display: none;
+}
+.timeline-welcome p {
+  color: inherit;
+  margin: 0;
+}
+@container (width < 680px) {
+  :is(.timeline-welcome, .timeline-inspector) {
+    display: flex;
+    flex-direction: column;
+    block-size: calc(var(--timeline-stack-height) * 0.35);
+    inline-size: 100%;
+    border-radius: 0;
+  }
+  .timeline-inspector .timeline-dismiss {
+    display: none;
+  }
+  .timeline-inspector .milestone-period {
+    padding-inline-end: 0;
+  }
+}
+
+/* On arrival focus names the region. Mark its heading for keyboard users. */
+.timeline-inspector:focus {
+  outline: none;
+}
+.timeline-inspector:focus-visible .milestone-period {
+  box-shadow: inset var(--space-0-5) 0 var(--map-ink);
+  padding-inline-start: var(--space-2);
+}
+@media (hover: hover) {
+  :is(.timeline-stage, .timeline-dialog) :is(.timeline-forward button, .timeline-dismiss):hover {
+    background: color-mix(
+      in srgb,
+      var(--map-gold) 30%,
+      var(--timeline-action-surface, transparent)
+    );
+  }
+}
+:is(.timeline-stage, .timeline-dialog) :is(.timeline-forward button, .timeline-dismiss):active {
+  background: var(--map-gold);
+}
+
+.timeline-detail-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--map-credit) transparent;
+  transition:
+    filter 180ms ease-out,
+    opacity 180ms ease-out;
+}
+/* Wheel, touch and keyboard scroll the same body, including over change rows. */
+.timeline-detail-content .milestone-log {
+  max-block-size: none;
+  overflow: visible;
+}
+.timeline-detail-content:focus-visible {
+  outline-offset: -2px;
+}
+.timeline-forward .timeline-scroll-more {
+  margin-inline-end: auto;
+  padding-inline: 0;
+}
+.timeline-detail-content[aria-busy="true"] {
+  filter: blur(4px);
+  opacity: 0.38;
+}
+.timeline-forward button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.timeline-footer {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-detail-content {
+    transition: none;
+  }
+}

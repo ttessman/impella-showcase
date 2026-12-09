@@ -1,0 +1,131 @@
+.timeline-scrubber {
+  color: var(--map-hud-ink);
+  background: var(--map-hud);
+}
+
+.timeline-scrubber ol {
+  display: flex;
+  overflow-x: auto;
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.timeline-scrubber li {
+  flex: 1 0 0;
+  min-width: 24px;
+}
+.timeline-scrubber [data-waypoint] {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  gap: 0;
+  width: 100%;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+}
+.timeline-tick {
+  flex: 0 0 2px;
+  height: 5px;
+  transform-origin: center bottom;
+  transform: scaleY(
+    calc(
+      var(--scrub-lift, 0) +
+        max(var(--rest-scale, 1), calc(1 + 5 * var(--tick-lift, 0)))
+    )
+  );
+  background: color-mix(
+    in srgb,
+    currentColor,
+    var(--map-accent) calc(var(--tick-lift, 0) * 100%)
+  );
+  opacity: calc(0.56 + 0.44 * var(--tick-lift, 0));
+  transition:
+    transform 160ms ease-out,
+    opacity 120ms ease-out;
+}
+.timeline-tick[data-stop] {
+  flex-basis: 3.5px;
+  --rest-scale: 2.8;
+  opacity: 1;
+}
+.timeline-scrubber
+  :is([aria-current="step"], [data-destination])
+  .timeline-tick[data-stop] {
+  flex-basis: 5px;
+  background: var(--map-accent);
+  --rest-scale: 4;
+}
+.timeline-tick[data-peak] {
+  background: var(--map-accent);
+  box-shadow:
+    1px 0 var(--map-accent),
+    -1px 0 var(--map-accent);
+  opacity: 1;
+}
+.timeline-scrubber [data-waypoint]:focus-visible {
+  outline-offset: -2px;
+}
+.timeline-scrubber:focus-within {
+  --scrub-lift: 0.6;
+}
+/* Between previews each tick returns to its resting scale on the same baseline. */
+@media (hover: hover) {
+  .timeline-scrubber:hover {
+    --scrub-lift: 0.6;
+  }
+  .timeline-scrubber:not(:hover):not(:focus-within):not([data-scrubbing])
+    .timeline-tick {
+    transform: scaleY(var(--rest-scale, 1));
+  }
+}
+.timeline-scrub-caption {
+  min-block-size: 1.2em;
+  padding-inline: var(--timeline-copy-inset);
+  margin-block-end: calc(-1 * var(--space-1));
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  font-size: 0.875rem;
+  line-height: 1.2;
+  font-weight: 600;
+}
+.timeline-endpoint {
+  color: var(--map-accent);
+}
+.timeline-scrub-caption time,
+.timeline-period {
+  color: inherit;
+  font: 0.65rem/1.2 var(--mono, monospace);
+}
+
+.timeline-tick[data-change] {
+  --rest-scale: 1.55;
+}
+.timeline-tick[data-personal]:not([data-peak]) {
+  background: var(--map-evidence);
+  opacity: 1;
+}
+
+.timeline-scrubber li:first-child [data-waypoint] {
+  justify-content: space-between;
+}
+.timeline-scrubber li:last-child [data-waypoint] {
+  justify-content: space-between;
+}
+.timeline-scrubber li:only-child [data-waypoint] {
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-tick {
+    transition: none;
+  }
+}

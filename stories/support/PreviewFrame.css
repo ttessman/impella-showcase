@@ -1,0 +1,13 @@
+[data-story-canvas] {
+  padding: var(--space-6);
+  min-height: 100vh;
+  color: var(--text);
+  background: var(--page);
+}
+
+@media (width < 680px) {
+  [data-story-canvas][data-mobile-edge-to-edge] {
+    min-height: 0;
+    padding: 0;
+  }
+}

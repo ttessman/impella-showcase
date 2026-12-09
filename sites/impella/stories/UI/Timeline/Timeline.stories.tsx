@@ -8,6 +8,7 @@ const meta = {
   parameters: {
     componentPath: "src/components/UI/Timeline/Timeline.tsx",
     siteId: "impella",
+    mobileEdgeToEdge: true,
   },
   args: history,
 } satisfies Meta<typeof Timeline>;

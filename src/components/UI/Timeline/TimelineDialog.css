@@ -1,0 +1,35 @@
+.dialog-surface.timeline-dialog {
+  --timeline-dialog-gutter: calc(2 * var(--space-3));
+  width: calc(
+    var(--timeline-dialog-width, 100vw) - var(--timeline-dialog-gutter)
+  );
+  max-width: calc(100vw - var(--timeline-dialog-gutter));
+  border-color: var(--map-rule);
+}
+
+.timeline-dialog :is(.dialog-header, .dialog-footer) {
+  background: transparent;
+  border-color: var(--map-rule);
+}
+
+.timeline-dialog .dialog-heading h3 {
+  font:
+    400 1.4rem/1.15 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+}
+
+.timeline-dialog .timeline-forward {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.timeline-dialog .milestone-changes {
+  margin-block-start: 0;
+}
+
+.timeline-dialog .milestone-log {
+  max-block-size: none;
+  overflow: visible;
+}

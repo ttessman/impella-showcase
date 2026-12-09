@@ -1,7 +1,7 @@
 import * as Primitive from "@radix-ui/react-dialog";
 export { Close as DialogClose } from "@radix-ui/react-dialog";
 import { useRef } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 export type DialogSize = "small" | "default" | "large";
 
@@ -21,6 +21,7 @@ type Props = {
   variant?: "standard" | "workspace";
   size?: DialogSize;
   className?: string;
+  style?: CSSProperties;
   id?: string;
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
 };
@@ -31,6 +32,7 @@ export function Dialog({
   definition,
   slots,
   className = "",
+  style,
   variant = "standard",
   size = "default",
   id,
@@ -45,6 +47,7 @@ export function Dialog({
           id={id}
           onEscapeKeyDown={onEscapeKeyDown}
           className={`dialog-surface dialog-${variant} dialog-size-${size} ${className}`}
+          style={style}
           {...(!definition.description
             ? { "aria-describedby": undefined }
             : {})}

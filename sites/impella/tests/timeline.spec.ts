@@ -1,5 +1,185 @@
 import { expect, test } from "@playwright/test";
 
+test("the stacked timeline introduces the project before the first milestone visit", async ({
+  page,
+}, info) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(
+    "/storybook/iframe.html?id=sites-impella-ui-timeline--project-history&viewMode=story",
+  );
+  const timeline = page.getByRole("region", { name: "Development timeline" });
+  const map = timeline.locator(".timeline-map");
+  const introduction = page.getByRole("region", {
+    name: "Project introduction",
+  });
+  await expect(map.locator("canvas")).toBeVisible();
+
+  if (info.project.name !== "mobile") {
+    await expect(introduction).toBeHidden();
+    await page.addStyleTag({ content: ".timeline-reader { max-width: 560px; }" });
+  }
+
+  await expect(introduction).toBeVisible();
+  await expect(introduction).toContainText(
+    "Follow the Impella native application",
+  );
+  if (info.project.name === "mobile") {
+    await expect(page.locator("[data-story-canvas]")).toHaveCSS("padding", "0px");
+    await expect(timeline).toHaveCSS("width", `${page.viewportSize()!.width}px`);
+    const mapHeight = (await map.boundingBox())!.height;
+    const panelHeight = (await introduction.boundingBox())!.height;
+    expect(mapHeight + panelHeight).toBeCloseTo(716, 0);
+    expect(mapHeight / (mapHeight + panelHeight)).toBeCloseTo(0.65);
+  }
+  const overview = (await introduction.boundingBox())!;
+  const timelineHeight = () =>
+    timeline.evaluate((element) => element.getBoundingClientRect().height);
+  const overviewHeight = await timelineHeight();
+  expect(overview.y).toBeGreaterThanOrEqual(
+    await map.evaluate((element) => element.getBoundingClientRect().bottom),
+  );
+
+  const options = map.getByRole("button", { name: "Map options" });
+  const dialog = page.getByRole("dialog", { name: "Map options" });
+  const stageWidth = await timeline
+    .locator(".timeline-stage")
+    .evaluate((element) => element.clientWidth);
+  await options.hover();
+  await expect(dialog).toBeHidden();
+  await options.click();
+  await expect(dialog.getByRole("heading", { name: "Controls" })).toBeVisible();
+  await expect(dialog.getByText("Drag the scrubber", { exact: false })).toBeVisible();
+  await expect(dialog.getByText("Drag with two fingers", { exact: false })).toBeVisible();
+  await expect(dialog.getByText("Pinch to zoom out", { exact: false })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Controls", exact: true })).toHaveCount(0);
+  expect((await dialog.boundingBox())!.width).toBeCloseTo(stageWidth - 24);
+  await expect(page.locator(".timeline-welcome")).toBeVisible();
+  await expect(introduction).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(options).toBeFocused();
+
+  const start = introduction.getByRole("button", {
+    name: "Start with the first milestone",
+  });
+  await expect(start).toHaveClass(/button-secondary/);
+  await expect(start).toHaveCSS("position", "absolute");
+  const startBounds = (await start.boundingBox())!;
+  const scrubber = map.getByRole("navigation", { name: "Milestone timeline" });
+  expect(startBounds.y + startBounds.height).toBeLessThan(
+    (await scrubber.boundingBox())!.y,
+  );
+  await start.click();
+  await expect(introduction).toHaveCount(0);
+  const details = page.getByRole("region", {
+    name: "Open the native application repository",
+  });
+  await expect(details).toBeVisible();
+  await expect(details).toHaveCSS("border-radius", "0px");
+  await expect(
+    details.getByRole("button", { name: "Close details" }),
+  ).toHaveCount(0);
+  expect((await details.boundingBox())!.height).toBe(overview.height);
+  expect(await timelineHeight()).toBe(overviewHeight);
+  expect((await details.boundingBox())!.width).toBeCloseTo(
+    (await map.boundingBox())!.width,
+  );
+
+  await options.click();
+  await expect(page.locator(".timeline-inspector")).toBeVisible();
+  await dialog.getByRole("button", { name: "Close map options" }).click();
+  await expect(options).toBeFocused();
+  await options.click();
+  await dialog.getByRole("button", { name: "Reset view" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(details).toBeVisible();
+
+  await map.locator('[data-waypoint="foundation"] [data-change]').last().hover();
+  await expect(map.locator(".timeline-preview-subhead")).toHaveText(
+    "Load screen translations during startup.",
+  );
+  await expect(details).toBeVisible();
+  await expect(details).not.toHaveAttribute("inert");
+
+  const next = details.getByRole("button", { name: "Next · Foundation" });
+  await expect(next).toHaveCSS("position", "absolute");
+  const nextBounds = (await next.boundingBox())!;
+  expect(nextBounds.y + nextBounds.height).toBeLessThan(
+    (await scrubber.boundingBox())!.y,
+  );
+  expect(nextBounds.x + nextBounds.width).toBeCloseTo(
+    startBounds.x + startBounds.width,
+  );
+  await next.click();
+  await expect(timeline.getByRole("heading", { name: "Foundation" })).toBeVisible();
+  await expect(timeline.locator(".milestone-changes")).toHaveCount(0);
+  const showChanges = timeline.getByRole("button", { name: "View 2 changes" });
+  await showChanges.click();
+  const changes = page.getByRole("dialog", { name: "Foundation changes" });
+  await expect(changes.getByText("Load screen translations during startup.", { exact: true })).toBeVisible();
+  await changes.getByRole("button", { name: "Close foundation changes" }).click();
+  await expect(showChanges).toBeFocused();
+
+  await timeline
+    .getByRole("button", { name: "Return to project history" })
+    .click();
+  await expect(introduction).toBeVisible();
+  expect(await timelineHeight()).toBe(overviewHeight);
+});
+
+for (const width of [393, 440]) {
+  test(`returning to the overview keeps the ${width}px panel visible throughout`, async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "mobile", "Phone viewport with touch input.");
+    await page.setViewportSize({ width, height: 852 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(
+      "/storybook/iframe.html?id=sites-impella-ui-timeline--project-history&viewMode=story",
+    );
+    const timeline = page.getByRole("region", { name: "Development timeline" });
+    const introduction = timeline.getByRole("region", {
+      name: "Project introduction",
+    });
+    await timeline.getByRole("button", { name: "Map options" }).tap();
+    await page.getByRole("button", { name: "Reset view" }).tap();
+    await introduction
+      .getByRole("button", { name: "Start with the first milestone" })
+      .tap();
+    await expect(timeline).toHaveAttribute("data-phase", "inspecting");
+
+    const frames = timeline.evaluate((reader) => new Promise((resolve) => {
+      const height = reader.getBoundingClientRect().height;
+      const started = performance.now();
+      let sawReturn = false;
+      let stable = true;
+
+      function sample(now: number) {
+        const phase = reader.getAttribute("data-phase");
+        sawReturn ||= phase === "returning";
+        if (sawReturn) {
+          const panel = reader.querySelector(".timeline-inspector, .timeline-welcome");
+          const style = panel && getComputedStyle(panel);
+          stable &&= Boolean(
+            style?.visibility === "visible" && style.opacity === "1" &&
+            reader.getBoundingClientRect().height === height,
+          );
+        }
+        if ((sawReturn && phase === "overview") || now - started > 5000) {
+          resolve({ sawReturn, stable });
+        } else {
+          requestAnimationFrame(sample);
+        }
+      }
+
+      requestAnimationFrame(sample);
+    }));
+    await timeline.getByRole("button", { name: "Return to project history" }).tap();
+    await expect(introduction).toBeVisible();
+    expect(await frames).toEqual({ sawReturn: true, stable: true });
+  });
+}
+
 for (const theme of ["light", "dark"]) {
   test(`the ${theme} timeline ticks grow from the frame edge during preview`, async ({
     page,
@@ -119,6 +299,9 @@ for (const theme of ["light", "dark"]) {
     await page.keyboard.press("Escape");
     await expect(guide).toBeHidden();
     await expect(details).toBeVisible();
+    await expect(
+      details.getByRole("button", { name: "Close details" }),
+    ).toBeVisible();
     await expect(details).toHaveCSS("outline-style", "none");
     expect((await details.boundingBox())!.y).toBeGreaterThan(
       corner!.y + corner!.height,
@@ -131,7 +314,9 @@ for (const theme of ["light", "dark"]) {
         name: "Open the native application repository",
       }),
     ).toBeFocused();
-    await page.getByRole("button", { name: "Next · Foundation" }).click();
+    const next = page.getByRole("button", { name: "Next · Foundation" });
+    await expect(next).not.toHaveCSS("position", "absolute");
+    await next.click();
     const body = page.getByRole("group", { name: "Milestone details" });
     const more = page.getByRole("button", { name: "Scroll for more" });
     await expect(more).toBeVisible();
@@ -197,6 +382,76 @@ test("dragging the ridge pans the view and Ctrl-drag orbits an inspected stop", 
   await expect(details).toBeVisible();
 });
 
+test("touch scrolls with one finger and moves the map with two or more", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "mobile", "Phone viewport with touch input.");
+  await page.setViewportSize({ width: 390, height: 550 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(
+    "/storybook/iframe.html?id=sites-impella-ui-timeline--project-history&viewMode=story",
+  );
+  const timeline = page.getByRole("region", { name: "Development timeline" });
+  const canvas = timeline.locator("canvas.is-draggable");
+  await expect(canvas).toBeVisible();
+  const session = await page.context().newCDPSession(page);
+
+  async function drag(fingers: number, dx: number, dy: number, spread = 0) {
+    const bounds = (await canvas.boundingBox())!;
+    const x = Math.round(bounds.x + bounds.width * 0.3);
+    const y = Math.round(bounds.y + bounds.height * 0.45);
+    const touchPoints = (progress: number) =>
+      Array.from({ length: fingers }, (_, id) => ({
+        id,
+        x: x + id * 28 + (dx + (id - (fingers - 1) / 2) * spread) * progress,
+        y: y + id * 6 + dy * progress,
+      }));
+
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: touchPoints(0),
+    });
+    for (let step = 1; step <= 8; step++) {
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: touchPoints(step / 8),
+      });
+    }
+    if (fingers >= 2) await expect(canvas).toHaveClass(/is-dragging/);
+    else await expect(canvas).not.toHaveClass(/is-dragging/);
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    await expect(canvas).not.toHaveClass(/is-dragging/);
+  }
+
+  async function expectMapDrag(fingers: number, dx = 72, dy = 24, spread = 0) {
+    const bounds = (await canvas.boundingBox())!;
+    const clip = { x: bounds.x + 70, y: bounds.y + 100, width: 150, height: 80 };
+    const before = await page.screenshot({ clip });
+    await drag(fingers, dx, dy, spread);
+    await expect
+      .poll(async () => (await page.screenshot({ clip })).equals(before))
+      .toBe(false);
+  }
+
+  await expectMapDrag(2);
+  await expect(timeline).toHaveAttribute("data-phase", "overview");
+  await expectMapDrag(2, 0, 0, 40);
+  await timeline.getByRole("button", { name: /^Renderer,/ }).tap();
+  const details = timeline.getByRole("region", {
+    name: "Turn authored content into native screens",
+  });
+  await expect(details).toBeVisible();
+  await expectMapDrag(2);
+  await expectMapDrag(3);
+  await expect(details).toBeVisible();
+  await drag(1, 0, -110);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  await expect(details).toBeVisible();
+});
+
 test("clicking a minor tick carries the highlight to the endpoint", async ({
   page,
 }, info) => {
@@ -233,6 +488,69 @@ test("clicking a minor tick carries the highlight to the endpoint", async ({
     .toBeGreaterThan(1);
 });
 
+test("touch dragging previews the scrubber and release visits the chosen change", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "mobile", "Phone viewport with touch input.");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(
+    "/storybook/iframe.html?id=sites-impella-ui-timeline--project-history&viewMode=story",
+  );
+  await page.getByRole("button", { name: "Start with the first milestone" }).tap();
+  const details = page.locator(".timeline-inspector");
+  await expect(details.getByRole("heading", { name: "Repository opened" })).toBeVisible();
+
+  const map = page.locator(".timeline-map");
+  const track = map.getByRole("navigation", { name: "Milestone timeline" }).locator("ol");
+  const bounds = (await track.boundingBox())!;
+  const y = bounds.y + bounds.height - 2;
+  const firstX = bounds.x + 5;
+  const renderer = (await track
+    .getByRole("button", { name: /^Renderer,/ })
+    .locator("[data-stop]")
+    .boundingBox())!;
+  const foundation = (await track.locator('[data-waypoint="foundation"] [data-change]').last().boundingBox())!;
+  const session = await page.context().newCDPSession(page);
+  const summary = "Load screen translations during startup.";
+  const preview = map.locator(".timeline-preview-subhead");
+
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: firstX, y }],
+  });
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [{ x: renderer.x + renderer.width / 2, y }],
+  });
+  await expect(map.getByRole("heading", { name: "Renderer" })).toBeVisible();
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [{ x: foundation.x + foundation.width / 2, y }],
+  });
+  await expect(preview).toHaveText(summary);
+  await expect(details.getByRole("heading", { name: "Repository opened" })).toBeVisible();
+  await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect(details.getByRole("heading", { name: "Foundation" })).toBeVisible();
+  await details.getByRole("button", { name: "View 2 changes" }).tap();
+  const changes = page.getByRole("dialog", { name: "Foundation changes" });
+  await expect(changes.locator("[data-highlighted]")).toContainText(summary);
+  await changes.getByRole("button", { name: "Close foundation changes" }).tap();
+  await expect(preview).toHaveCount(0);
+
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: firstX, y }],
+  });
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [{ x: renderer.x + renderer.width / 2, y }],
+  });
+  await expect(map.getByRole("heading", { name: "Renderer" })).toBeVisible();
+  await session.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
+  await expect(preview).toHaveCount(0);
+  await expect(details.getByRole("heading", { name: "Foundation" })).toBeVisible();
+});
+
 test("scrubbing previews change copy in the heading and visiting clears it", async ({
   page,
 }, info) => {
@@ -266,7 +584,14 @@ test("scrubbing previews change copy in the heading and visiting clears it", asy
   }
   const details = page.locator(".timeline-inspector");
   await expect(details.locator("h3")).toHaveText("Foundation");
-  await expect(details.locator("[data-highlighted]")).toContainText(summary);
+  if (info.project.name === "mobile") {
+    await details.getByRole("button", { name: "View 2 changes" }).tap();
+    const changes = page.getByRole("dialog", { name: "Foundation changes" });
+    await expect(changes.locator("[data-highlighted]")).toContainText(summary);
+    await changes.getByRole("button", { name: "Close foundation changes" }).tap();
+  } else {
+    await expect(details.locator("[data-highlighted]")).toContainText(summary);
+  }
   await expect(subhead).toHaveCount(0);
   if (info.project.name !== "mobile") {
     await leaveRail();

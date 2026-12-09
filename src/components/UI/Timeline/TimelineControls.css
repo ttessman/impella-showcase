@@ -1,0 +1,109 @@
+@media not (any-pointer: fine) {
+  .timeline-help-popup .timeline-mouse-gesture {
+    display: none;
+  }
+}
+
+.timeline-heading .timeline-help-button {
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  width: 28px;
+  height: 28px;
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  pointer-events: auto;
+  min-height: 24px;
+  flex: none;
+  text-decoration: none;
+  position: relative;
+  font: 500 0.72rem/1.2 var(--mono);
+  gap: var(--space-1);
+  padding-inline: var(--space-1);
+}
+.timeline-help-button .icon {
+  border-radius: 50%;
+}
+.timeline-help-button:not(.timeline-menu-button)[aria-expanded="true"] .icon {
+  color: var(--map-hud);
+  background-color: var(--map-hud-ink);
+}
+.timeline-help-button:is(:hover, :focus-visible),
+.timeline-help-button:not(.timeline-menu-button)[aria-expanded="true"] {
+  color: var(--map-accent);
+}
+.timeline-help-popup {
+  z-index: 70;
+  max-width: calc(100vw - var(--space-6));
+  padding: var(--space-3);
+
+  border-radius: var(--space-2-5);
+  color: var(--map-ink);
+  font: 400 0.8rem/1.45 var(--sans);
+}
+
+.timeline-hud-actions {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  display: flex;
+  gap: var(--space-1);
+}
+.timeline-heading .timeline-menu-button {
+  width: var(--space-10);
+  height: var(--space-10);
+}
+.timeline-controls-title {
+  margin: 0;
+  font-size: 0.85rem;
+}
+.timeline-touch-controls {
+  margin: var(--space-2) 0 0;
+}
+.timeline-touch-controls > div {
+  display: grid;
+  grid-template-columns: 5.25rem 1fr;
+  align-items: start;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--map-rule);
+  font-size: 0.8rem;
+}
+.timeline-touch-controls dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+.timeline-touch-controls dd {
+  margin: 0;
+}
+.timeline-scrub-help {
+  margin: var(--space-3) 0 0;
+  font-size: 0.8rem;
+}
+
+.tooltip.timeline-hud-tooltip {
+  color: var(--map-ink);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-medium);
+}
+.timeline-hud-tooltip .tooltip-arrow {
+  display: none;
+}
+.timeline-help-popup dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+.timeline-help-popup dt {
+  font-weight: 600;
+  color: var(--map-credit);
+}
+.timeline-help-popup dd {
+  margin: 0;
+}

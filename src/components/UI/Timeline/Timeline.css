@@ -13,16 +13,6 @@
 .timeline-reader time {
   color: var(--muted);
 }
-.timeline-inspector {
-  padding: var(--space-4);
-  background: var(--surface-card);
-}
-.timeline-inspector .timeline-forward {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-block-start: var(--space-4);
-}
 .timeline-reader table {
   width: 100%;
   overflow-wrap: anywhere;
@@ -36,6 +26,12 @@
 
 .timeline-stage {
   --timeline-copy-inset: clamp(var(--space-5), 3cqw, 54px);
+  --timeline-panel-padding: clamp(16px, 1.75vw, 28px);
+  --timeline-map-height: min(
+    clamp(440px, 45cqw, 720px),
+    calc(100dvh - var(--reading-header-offset, 0px) - 2 * var(--space-6) - 2px)
+  );
+  --timeline-stack-height: calc(var(--timeline-map-height) + 26rem);
   position: relative;
   container-type: inline-size;
 }
@@ -69,10 +65,7 @@
   overflow: hidden;
 }
 .timeline-canvas {
-  height: min(
-    clamp(440px, 45cqw, 720px),
-    calc(100dvh - var(--reading-header-offset, 0px) - 2 * var(--space-6) - 2px)
-  );
+  height: var(--timeline-map-height);
   position: relative;
   isolation: isolate;
   background: var(--map-sky);
@@ -152,11 +145,6 @@
     }
   }
 }
-@media not (any-pointer: fine) {
-  .timeline-help-popup .timeline-mouse-gesture {
-    display: none;
-  }
-}
 .timeline-heading .timeline-overview-button {
   pointer-events: auto;
   justify-self: start;
@@ -174,50 +162,6 @@
 .timeline-heading .timeline-overview-button:is(:hover, :focus-visible) {
   color: var(--map-hud-ink);
 }
-.timeline-inspector {
-  border-radius: 14px;
-  color: var(--map-ink);
-  backdrop-filter: blur(16px);
-  padding: clamp(16px, 1.75vw, 28px);
-  position: relative;
-}
-.timeline-inspector .milestone-period {
-  padding-inline-end: var(--space-5);
-}
-.timeline-inspector .timeline-dismiss {
-  position: absolute;
-  inset: var(--space-3) var(--space-3) auto auto;
-  border: 0;
-  background: transparent;
-  color: inherit;
-}
-.timeline-inspector .timeline-forward {
-  border-top: 1px solid var(--map-rule);
-  padding-top: var(--space-3);
-  align-items: center;
-  justify-content: flex-end;
-}
-.timeline-inspector .timeline-forward button {
-  color: inherit;
-  display: inline-flex;
-  gap: var(--space-1);
-  align-items: center;
-  font-size: 0.83rem;
-  text-decoration: none;
-}
-.timeline-inspector .timeline-forward .button-secondary {
-  border: 1px solid var(--map-rule);
-  border-radius: 99px;
-  background: transparent;
-  padding: var(--space-1) var(--space-3);
-}
-.timeline-inspector time,
-.timeline-inspector summary,
-.timeline-inspector p,
-.timeline-inspector h3,
-.timeline-inspector table {
-  color: inherit;
-}
 .timeline-map {
   position: relative;
 }
@@ -229,13 +173,18 @@
     }
 }
 @media (max-width: 720px) {
-  .timeline-canvas {
-    height: min(
+  .timeline-stage {
+    --timeline-map-height: min(
       300px,
       calc(
         100dvh - var(--reading-header-offset, 0px) - 2 * var(--space-6) - 2px
       )
     );
+  }
+}
+@media (width < 680px) {
+  .timeline-stage {
+    border-radius: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -244,7 +193,34 @@
   }
 }
 
-.timeline-surface:is(.timeline-inspector, .timeline-help-popup, .timeline-hud-tooltip) {
+@container (width < 680px) {
+  .timeline-canvas {
+    height: calc(var(--timeline-stack-height) * 0.65);
+  }
+  .timeline-intro {
+    display: none;
+  }
+  .timeline-map:has(.timeline-canvas) + :is(.timeline-welcome, .timeline-inspector) {
+    z-index: 3;
+  }
+  .timeline-map:has(.timeline-canvas) + :is(.timeline-welcome, .timeline-inspector)
+    .timeline-advance {
+    --timeline-action-surface: var(--map-cream);
+    position: absolute;
+    inset-inline-end: var(--timeline-panel-padding);
+    inset-block-end: calc(
+      100% + var(--timeline-scrubber-height) + var(--space-2)
+    );
+  }
+  .timeline-map:has(.timeline-canvas) + :is(.timeline-welcome, .timeline-inspector)
+    .timeline-forward:has(.timeline-advance):not(:has(.timeline-scroll-more, .timeline-show-changes)) {
+    margin-block-start: 0;
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+}
+
+.timeline-surface:is(.timeline-inspector, .timeline-welcome, .timeline-help-popup, .timeline-hud-tooltip, .timeline-dialog) {
   color: var(--map-ink);
   background-image:
     url("./paper-grain.png"),
@@ -261,43 +237,17 @@
     14px 20px 32px -17px color-mix(in srgb, var(--map-shadow) 56%, transparent),
     0 22px 48px -24px color-mix(in srgb, var(--map-shadow) 36%, transparent);
 }
-/* On arrival focus names the region. Mark its heading for keyboard users. */
-.timeline-inspector:focus {
-  outline: none;
-}
-.timeline-inspector:focus-visible .milestone-period {
-  box-shadow: inset var(--space-0-5) 0 var(--map-ink);
-  padding-inline-start: var(--space-2);
-}
-.timeline-inspector .timeline-forward button {
-  min-height: 29px;
-  line-height: 1.2;
-}
-.timeline-inspector .timeline-forward .button-secondary {
-  min-height: 29px;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
-}
-.timeline-inspector .timeline-dismiss {
+:is(.timeline-inspector, .timeline-dialog) .timeline-dismiss {
   width: 28px;
   height: 28px;
+  border: 0;
   border-radius: 50%;
+  background: transparent;
+  color: inherit;
 }
-
 .timeline-reader :is(button, summary) {
   cursor: pointer;
 }
-@media (hover: hover) {
-  .timeline-stage
-    .timeline-inspector
-    :is(.timeline-forward button, .timeline-dismiss):hover {
-    background: color-mix(in srgb, var(--map-gold) 30%, transparent);
-  }
-}
-.timeline-stage :is(.timeline-forward button, .timeline-dismiss):active {
-  background: var(--map-gold);
-}
-
 .timeline-canvas canvas {
   cursor: grab;
 }
@@ -307,48 +257,10 @@
 .timeline-canvas canvas.over-waypoint:not(.is-dragging) {
   cursor: pointer;
 }
-.timeline-map:has(.timeline-canvas) + .timeline-inspector {
-  display: flex;
-  flex-direction: column;
-  height: auto;
-  min-height: 26rem;
-}
-.timeline-detail-content {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--map-credit) transparent;
-  transition:
-    filter 180ms ease-out,
-    opacity 180ms ease-out;
-}
-/* Wheel, touch and keyboard scroll the same body, including over change rows. */
-.timeline-detail-content .milestone-log {
-  max-block-size: none;
-  overflow: visible;
-}
-.timeline-detail-content:focus-visible {
-  outline-offset: -2px;
-}
-.timeline-forward .timeline-scroll-more {
-  margin-inline-end: auto;
-  padding-inline: 0;
-}
-.timeline-detail-content[aria-busy="true"] {
-  filter: blur(4px);
-  opacity: 0.38;
-}
-.timeline-inspector .timeline-forward button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.timeline-inspector .timeline-forward {
-  flex-shrink: 0;
-}
 @container (min-width: 680px) {
   .timeline-map:has(.timeline-canvas) + .timeline-inspector {
+    display: flex;
+    flex-direction: column;
     height: min(33rem, 94%);
     max-height: 94%;
     min-height: 0;
@@ -373,16 +285,6 @@
     max-height: none;
     height: min(33rem, calc(100% - var(--space-12) - var(--space-16)));
   }
-}
-.timeline-footer {
-  flex: none;
-}
-.timeline-inspector .timeline-forward {
-  margin-block-start: var(--space-2);
-}
-.timeline-scrubber {
-  color: var(--map-hud-ink);
-  background: var(--map-hud);
 }
 .timeline-map:has(.timeline-canvas) > .timeline-scrubber {
   z-index: 2;
@@ -420,159 +322,12 @@
 .timeline-map:has(.timeline-canvas) {
   overflow: hidden;
 }
-.timeline-scrubber ol {
-  display: flex;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.timeline-scrubber li {
-  flex: 1 0 0;
-  min-width: 24px;
-}
-.timeline-scrubber [data-waypoint] {
-  display: flex;
-  justify-content: space-around;
-  align-items: flex-end;
-  gap: 0;
-  width: 100%;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: inherit;
-}
-.timeline-tick {
-  flex: 0 0 2px;
-  height: 5px;
-  transform-origin: center bottom;
-  transform: scaleY(
-    calc(
-      var(--scrub-lift, 0) +
-        max(var(--rest-scale, 1), calc(1 + 5 * var(--tick-lift, 0)))
-    )
-  );
-  background: color-mix(
-    in srgb,
-    currentColor,
-    var(--map-accent) calc(var(--tick-lift, 0) * 100%)
-  );
-  opacity: calc(0.56 + 0.44 * var(--tick-lift, 0));
-  transition:
-    transform 160ms ease-out,
-    opacity 120ms ease-out;
-}
-.timeline-tick[data-stop] {
-  flex-basis: 3.5px;
-  --rest-scale: 2.8;
-  opacity: 1;
-}
-.timeline-scrubber
-  :is([aria-current="step"], [data-destination])
-  .timeline-tick[data-stop] {
-  flex-basis: 5px;
-  background: var(--map-accent);
-  --rest-scale: 4;
-}
-.timeline-tick[data-peak] {
-  background: var(--map-accent);
-  box-shadow:
-    1px 0 var(--map-accent),
-    -1px 0 var(--map-accent);
-  opacity: 1;
-}
-.timeline-scrubber [data-waypoint]:focus-visible {
-  outline-offset: -2px;
-}
-.timeline-scrubber:focus-within {
-  --scrub-lift: 0.6;
-}
-/* Between previews each tick returns to its resting scale on the same baseline. */
-@media (hover: hover) {
-  .timeline-scrubber:hover {
-    --scrub-lift: 0.6;
-  }
-  .timeline-scrubber:not(:hover):not(:focus-within) .timeline-tick {
-    transform: scaleY(var(--rest-scale, 1));
-  }
-}
-.timeline-scrub-caption {
-  min-block-size: 1.2em;
-  padding-inline: var(--timeline-copy-inset);
-  margin-block-end: calc(-1 * var(--space-1));
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0 var(--space-2);
-  font-size: 0.875rem;
-  line-height: 1.2;
-  font-weight: 600;
-}
-.timeline-endpoint {
-  color: var(--map-accent);
-}
-.timeline-scrub-caption time,
-.timeline-period {
-  color: inherit;
-  font: 0.65rem/1.2 var(--mono, monospace);
-}
-.timeline-heading .timeline-help-button {
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: inherit;
-  width: 28px;
-  height: 28px;
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: end;
-  pointer-events: auto;
-  min-height: 24px;
-  flex: none;
-  text-decoration: none;
-  position: relative;
-  font: 500 0.72rem/1.2 var(--mono);
-  gap: var(--space-1);
-  padding-inline: var(--space-1);
-}
-.timeline-help-button .icon {
-  border-radius: 50%;
-}
-.timeline-help-button[aria-expanded="true"] .icon {
-  color: var(--map-hud);
-  background-color: var(--map-hud-ink);
-}
-.timeline-help-button:is(:hover, :focus-visible, [aria-expanded="true"]) {
-  color: var(--map-accent);
-}
-.timeline-help-popup {
-  z-index: 70;
-  max-width: calc(100vw - var(--space-6));
-  padding: var(--space-3);
-
-  border-radius: var(--space-2-5);
-  color: var(--map-ink);
-  font: 400 0.8rem/1.45 var(--sans);
-}
 @media (prefers-reduced-motion: reduce) {
-  .timeline-map:has(.timeline-canvas) > .timeline-scrubber::before,
-  .timeline-tick,
-  .timeline-detail-content {
+  .timeline-map:has(.timeline-canvas) > .timeline-scrubber::before {
     transition: none;
   }
 }
 
-.timeline-hud-actions {
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: end;
-  display: flex;
-  gap: var(--space-1);
-}
 .timeline-heading .timeline-milestone-title {
   font-size: clamp(1.5rem, 2.8cqi, 3rem);
   line-height: 1.1;
@@ -587,43 +342,4 @@
   .timeline-stage:has(.timeline-inspector:not([data-scrubbing])) .timeline-heading :is(h2, .timeline-preview-subhead) {
     max-inline-size: min(54ch, 52%);
   }
-}
-.timeline-tick[data-change] {
-  --rest-scale: 1.55;
-}
-.timeline-tick[data-personal]:not([data-peak]) {
-  background: var(--map-evidence);
-  opacity: 1;
-}
-.tooltip.timeline-hud-tooltip {
-  color: var(--map-ink);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-medium);
-}
-.timeline-hud-tooltip .tooltip-arrow {
-  display: none;
-}
-.timeline-help-popup dl {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  align-items: baseline;
-  gap: var(--space-2) var(--space-3);
-  margin: 0;
-}
-.timeline-help-popup dt {
-  font-weight: 600;
-  color: var(--map-credit);
-}
-.timeline-help-popup dd {
-  margin: 0;
-}
-
-.timeline-scrubber li:first-child [data-waypoint] {
-  justify-content: space-between;
-}
-.timeline-scrubber li:last-child [data-waypoint] {
-  justify-content: space-between;
-}
-.timeline-scrubber li:only-child [data-waypoint] {
-  justify-content: center;
 }
