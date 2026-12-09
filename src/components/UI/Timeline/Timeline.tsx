@@ -617,7 +617,7 @@ export function Timeline({
                         }}
                       />
                     )}
-                    {milestones.length > 1 && (
+                    {!showingChanges && milestones.length > 1 && (
                       <Button
                         variant="secondary"
                         aria-label={stacked && nextMilestone ? nextLabel : undefined}
