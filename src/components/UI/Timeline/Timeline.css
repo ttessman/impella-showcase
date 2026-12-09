@@ -220,8 +220,8 @@
   }
 }
 
+.timeline-stage::before,
 .timeline-surface:is(.timeline-inspector, .timeline-welcome, .timeline-help-popup, .timeline-hud-tooltip, .timeline-dialog, .timeline-changes-popover) {
-  color: var(--map-ink);
   background-image:
     url("./paper-grain.png"),
     radial-gradient(ellipse at 22% 12%, var(--map-cream), transparent 68%),
@@ -231,6 +231,9 @@
       color-mix(in srgb, var(--map-gold) 14%, transparent)
     );
   background-color: var(--map-glass);
+}
+.timeline-surface:is(.timeline-inspector, .timeline-welcome, .timeline-help-popup, .timeline-hud-tooltip, .timeline-dialog, .timeline-changes-popover) {
+  color: var(--map-ink);
   box-shadow:
     0 3px 5px -3px color-mix(in srgb, var(--map-shadow) 40%, transparent),
     -10px 12px 19px -13px color-mix(in srgb, var(--map-shadow) 44%, transparent),
@@ -299,16 +302,15 @@
 .timeline-map:has(.timeline-canvas) > .timeline-scrubber::before {
   content: "";
   position: absolute;
-  inset: calc(-1 * var(--space-12)) 0 0;
+  inset: calc(-1 * var(--space-16)) 0 0;
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(
     to top,
-    var(--map-hud) 0%,
-    color-mix(in srgb, var(--map-hud) 84%, transparent) 15%,
-    color-mix(in srgb, var(--map-hud) 52%, transparent) 42%,
-    color-mix(in srgb, var(--map-hud) 16%, transparent) 70%,
-    color-mix(in srgb, var(--map-hud) 4%, transparent) 88%,
+    var(--map-hud),
+    color-mix(in srgb, var(--map-hud) 74%, transparent) 24%,
+    color-mix(in srgb, var(--map-hud) 38%, transparent) 52%,
+    color-mix(in srgb, var(--map-hud) 9%, transparent) 80%,
     transparent
   );
   opacity: 0.8;
@@ -325,6 +327,39 @@
 .timeline-map:has(.timeline-canvas) {
   overflow: hidden;
 }
+
+@container (width < 680px) {
+  /* Paint one paper surface across the join so the grain and color carry through. */
+  .timeline-stage:has(.timeline-map + :is(.timeline-welcome, .timeline-inspector)):has(.timeline-canvas)::before {
+    --timeline-seam-fade: var(--space-22);
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 1;
+    block-size: calc(var(--timeline-stack-height) * 0.35 + var(--timeline-seam-fade));
+    background-color: var(--map-cream);
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in srgb, currentColor 84%, transparent) calc(var(--timeline-seam-fade) * 0.48),
+      currentColor var(--timeline-seam-fade)
+    );
+    pointer-events: none;
+  }
+  .timeline-map:has(.timeline-canvas) + :is(.timeline-welcome, .timeline-inspector) {
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .timeline-map:has(.timeline-canvas):has(+ :is(.timeline-welcome, .timeline-inspector)) > .timeline-scrubber {
+    --map-accent: var(--map-paper-accent);
+    color: var(--map-ink);
+  }
+  .timeline-map:has(.timeline-canvas):has(+ :is(.timeline-welcome, .timeline-inspector)) > .timeline-scrubber::before {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .timeline-map:has(.timeline-canvas) > .timeline-scrubber::before {
     transition: none;

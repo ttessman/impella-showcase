@@ -160,6 +160,7 @@
   --map-gold: #f4cd88;
   --map-glass: #f6efe2ef;
   --map-ink: #192d38;
+  --map-paper-accent: #934318;
   --map-rule: #39434938;
   --map-shadow: #06131dcc;
 }
@@ -168,7 +169,7 @@
 :root {
   --map-hud: #f4f3e9;
   --map-hud-ink: #16354a;
-  --map-accent: #934318;
+  --map-accent: var(--map-paper-accent);
   --map-sky: #c6dce5;
   --map-haze: #d7e3e4;
   --map-land: #8da8aa;
