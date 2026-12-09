@@ -54,7 +54,7 @@ export function TimelineChangesControl({
         }}
       >
         <Icon type={open ? "collapse" : "map-layers"} size={14} />
-        {open ? "Back to details" : countLabel}
+        {open ? "Back" : countLabel}
       </Button>
     );
   }

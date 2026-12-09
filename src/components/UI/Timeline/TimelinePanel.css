@@ -124,8 +124,8 @@
   max-block-size: none;
   overflow: visible;
 }
-.timeline-inspector[data-changes-view] .timeline-forward {
-  justify-content: flex-start;
+.timeline-inspector[data-changes-view] .timeline-advance-group {
+  margin-inline-end: auto;
 }
 @media (hover: hover) {
   :is(.timeline-stage, .timeline-dialog, .timeline-changes-popover) :is(.timeline-forward button, .timeline-dismiss):hover {

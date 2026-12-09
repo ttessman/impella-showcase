@@ -698,7 +698,7 @@ test("scrubbing previews change copy in the heading and visiting clears it", asy
     await expect(page.getByRole("dialog", { name: "Foundation changes" })).toHaveCount(0);
     expect(await details.boundingBox()).toEqual(detailsBounds);
     const controls = details.getByRole("navigation", { name: "Milestone controls" });
-    const back = controls.getByRole("button", { name: "Back to details" });
+    const back = controls.getByRole("button", { name: "Back", exact: true });
     await expect(controls.getByRole("button")).toHaveCount(1);
     const controlBounds = (await controls.boundingBox())!;
     const backBounds = (await back.boundingBox())!;
