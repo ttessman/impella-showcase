@@ -633,7 +633,11 @@ test("touch dragging previews the scrubber and release visits the chosen change"
   await expect(details.getByRole("heading", { name: "Foundation" })).toBeVisible();
   await details.getByRole("button", { name: "View 2 changes" }).tap();
   const changes = page.getByRole("dialog", { name: "Foundation changes" });
-  await expect(changes.locator("[data-highlighted]")).toContainText(summary);
+  const highlighted = changes.locator("[data-highlighted]");
+  await expect(highlighted).toContainText(summary);
+  const highlightedBounds = (await highlighted.boundingBox())!;
+  const dateBounds = (await highlighted.locator("time").boundingBox())!;
+  expect(dateBounds.x - highlightedBounds.x).toBeCloseTo(10, 1);
   await expect(changes.getByRole("link")).toHaveCount(0);
   await changes.getByRole("button", { name: "Close foundation changes" }).tap();
   await expect(preview).toHaveCount(0);
