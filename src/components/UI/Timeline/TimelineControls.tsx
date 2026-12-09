@@ -107,7 +107,7 @@ export function TimelineControls({
             marker or tick to jump straight there.
           </p>
           <p className="timeline-scrub-help">
-            Swipe left or right on the details panel to move between milestones.
+            Swipe left or right on the map or details to move between milestones.
           </p>
         </TimelineDialog>
       </div>
@@ -203,6 +203,8 @@ export function TimelineControls({
                 <>
                   <dt>Hover / ← →</dt>
                   <dd>Preview a stop on the timeline</dd>
+                  <dt className="timeline-touch-gesture">Swipe left / right</dt>
+                  <dd className="timeline-touch-gesture">Visit the next or previous milestone</dd>
                 </>
               )}
               {(!inspecting || hasMultipleMilestones) && (

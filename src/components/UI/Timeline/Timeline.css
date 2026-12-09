@@ -251,6 +251,9 @@
 .timeline-canvas canvas {
   cursor: grab;
 }
+.timeline-canvas[data-touch-swipe] {
+  touch-action: pan-y pinch-zoom;
+}
 .timeline-canvas canvas.is-dragging {
   cursor: grabbing;
 }

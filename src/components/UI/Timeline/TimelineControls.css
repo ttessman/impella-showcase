@@ -3,6 +3,11 @@
     display: none;
   }
 }
+@media not (any-pointer: coarse) {
+  .timeline-help-popup .timeline-touch-gesture {
+    display: none;
+  }
+}
 
 .timeline-heading .timeline-help-button {
   border: 0;

@@ -495,7 +495,7 @@ test("clicking a minor tick carries the highlight to the endpoint", async ({
     .toBeGreaterThan(1);
 });
 
-test("horizontal swipes step through the mobile milestone panels", async ({
+test("touch swipes navigate milestones on the map and details at both layout widths", async ({
   page,
 }, info) => {
   test.skip(info.project.name !== "mobile", "Phone viewport with touch input.");
@@ -504,12 +504,13 @@ test("horizontal swipes step through the mobile milestone panels", async ({
     "/storybook/iframe.html?id=sites-impella-ui-timeline--project-history&viewMode=story",
   );
   const body = page.locator(".timeline-detail-content");
+  const map = page.locator(".timeline-canvas[data-touch-swipe]");
   await expect(page.getByRole("button", { name: "Start with the first milestone" })).toBeEnabled();
   const session = await page.context().newCDPSession(page);
 
-  async function swipe(dx: number) {
-    const bounds = (await body.boundingBox())!;
-    const x = bounds.x + bounds.width / 2;
+  async function swipe(dx: number, surface = body) {
+    const bounds = (await surface.boundingBox())!;
+    const x = bounds.x + bounds.width * 0.36;
     const y = bounds.y + bounds.height / 2;
     await session.send("Input.dispatchTouchEvent", {
       type: "touchStart",
@@ -522,9 +523,20 @@ test("horizontal swipes step through the mobile milestone panels", async ({
     await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   }
 
-  await swipe(-110);
+  await swipe(-110, map);
   await expect(body.getByRole("heading", { name: "Repository opened" })).toBeVisible();
   await swipe(-110);
+  await expect(body.getByRole("heading", { name: "Foundation" })).toBeVisible();
+  await swipe(110, map);
+  await expect(body.getByRole("heading", { name: "Repository opened" })).toBeVisible();
+
+  await page.setViewportSize({ width: 860, height: 852 });
+  await page.reload();
+  await expect(map.locator("canvas")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start with the first milestone" })).toBeHidden();
+  await swipe(-110, map);
+  await expect(body.getByRole("heading", { name: "Repository opened" })).toBeVisible();
+  await swipe(-110, map);
   await expect(body.getByRole("heading", { name: "Foundation" })).toBeVisible();
   await swipe(110);
   await expect(body.getByRole("heading", { name: "Repository opened" })).toBeVisible();

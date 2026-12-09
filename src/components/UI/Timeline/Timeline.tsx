@@ -188,6 +188,7 @@ export function Timeline({
     active && visible && !failed && !reduced,
   );
   const appearance = timelineAppearance({ scene, marker });
+  const sceneComponent = presets?.scenes[appearance.scene];
   const transition =
     "transitionId" in nav.position ? nav.position.transitionId : undefined;
   const inspecting = nav.position.phase === "inspecting";
@@ -197,7 +198,7 @@ export function Timeline({
     visible &&
     !failed &&
     transition === undefined &&
-    !presets?.scenes[appearance.scene];
+    !sceneComponent;
   const canCancelTravel =
     "toId" in nav.position &&
     (!("fromId" in nav.position) || nav.position.fromId !== nav.position.toId);
@@ -335,8 +336,8 @@ export function Timeline({
       origin.current = undefined;
     }
   }, [nav.position.phase]);
-  const swipeDetails = useTouchSwipe(
-    stacked && hasStops && !helpOpen && !changesFor &&
+  const swipeMilestones = useTouchSwipe(
+    hasStops && !helpOpen && !changesFor &&
       (nav.position.phase === "overview" || inspecting)
       ? (direction) => {
           const destination = direction === "previous"
@@ -469,11 +470,15 @@ export function Timeline({
             )}
           </header>
           {ready && visible && !failed && milestones.length > 0 && (
-            <div className="timeline-canvas">
+            <div
+              className="timeline-canvas"
+              data-touch-swipe={!sceneComponent || undefined}
+              {...(!sceneComponent ? swipeMilestones : undefined)}
+            >
               <SceneBoundary onFailure={() => setFailed(true)}>
                 <Suspense fallback={null}>
                   <Viewport
-                    Scene={presets?.scenes[appearance.scene]}
+                    Scene={sceneComponent}
                     Marker={presets?.markers[appearance.marker]}
                     milestones={milestones}
                     stacked={stacked}
@@ -543,7 +548,7 @@ export function Timeline({
             bodyProps={
               panel
                 ? {
-                    ...swipeDetails,
+                    ...swipeMilestones,
                     ref: detailBody,
                     tabIndex: 0,
                     role: "group",
@@ -551,7 +556,7 @@ export function Timeline({
                     inert: movingBetweenStops,
                     "aria-busy": movingBetweenStops,
                   }
-                : swipeDetails
+                : swipeMilestones
             }
             onDismiss={panel ? close : undefined}
             actions={

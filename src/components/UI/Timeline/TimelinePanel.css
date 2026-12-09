@@ -72,9 +72,6 @@
   margin: 0;
 }
 @container (width < 680px) {
-  .timeline-detail-content {
-    touch-action: pan-y pinch-zoom;
-  }
   :is(.timeline-welcome, .timeline-inspector) {
     display: flex;
     flex-direction: column;
@@ -112,6 +109,7 @@
 }
 
 .timeline-detail-content {
+  touch-action: pan-y pinch-zoom;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
