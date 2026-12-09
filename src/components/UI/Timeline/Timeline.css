@@ -32,7 +32,7 @@
     calc(100dvh - var(--reading-header-offset, 0px) - 2 * var(--space-6) - 2px)
   );
   --timeline-stack-height: calc(var(--timeline-map-height) + 26rem);
-  --timeline-ruler-fade: var(--space-3);
+  --timeline-ruler-fade: var(--space-6);
   --timeline-stacked-fade: var(--space-10);
   position: relative;
   container-type: inline-size;
@@ -211,7 +211,7 @@
     position: absolute;
     inset-inline-end: var(--timeline-panel-padding);
     inset-block-end: calc(
-      100% + var(--timeline-stacked-fade) + var(--timeline-scrubber-height) + var(--space-2)
+      100% + var(--timeline-stacked-fade) / 2 + var(--timeline-scrubber-height) + var(--space-2)
     );
   }
   .timeline-map:has(.timeline-canvas) + :is(.timeline-welcome, .timeline-inspector)
@@ -297,14 +297,14 @@
 .timeline-map:has(.timeline-canvas) > .timeline-scrubber {
   z-index: 2;
   position: absolute;
-  inset: auto 0 var(--timeline-ruler-fade);
+  inset: auto 0 calc(var(--timeline-ruler-fade) / 2);
   background: transparent;
   isolation: isolate;
 }
 .timeline-map:has(.timeline-canvas) > .timeline-scrubber::before {
   content: "";
   position: absolute;
-  inset: 100% 0 auto;
+  inset: calc(100% - var(--timeline-ruler-fade) / 2) 0 auto;
   block-size: var(--timeline-ruler-fade);
   z-index: -1;
   pointer-events: none;
@@ -315,7 +315,7 @@
 }
 
 @container (width < 680px) {
-  /* Keep the paper transition below the ruler so its ticks sit on the map. */
+  /* Center the paper transition on the tick baseline. */
   .timeline-stage:has(.timeline-map + :is(.timeline-welcome, .timeline-inspector)):has(.timeline-canvas)::before {
     content: "";
     position: absolute;
@@ -336,7 +336,7 @@
     backdrop-filter: none;
   }
   .timeline-map:has(.timeline-canvas):has(+ :is(.timeline-welcome, .timeline-inspector)) > .timeline-scrubber {
-    inset-block-end: var(--timeline-stacked-fade);
+    inset-block-end: calc(var(--timeline-stacked-fade) / 2);
   }
   .timeline-map:has(.timeline-canvas):has(+ :is(.timeline-welcome, .timeline-inspector)) > .timeline-scrubber::before {
     display: none;
