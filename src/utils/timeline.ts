@@ -27,3 +27,15 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 export function timelineDate(date: string) {
   return dateFormat.format(new Date(date));
 }
+
+export function timelineCommitHref(value?: string) {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    if (["https:", "http:"].includes(url.protocol) && !url.username && !url.password) {
+      return url.href;
+    }
+  } catch {
+    return undefined;
+  }
+}

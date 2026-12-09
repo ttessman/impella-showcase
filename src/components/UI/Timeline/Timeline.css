@@ -32,6 +32,8 @@
     calc(100dvh - var(--reading-header-offset, 0px) - 2 * var(--space-6) - 2px)
   );
   --timeline-stack-height: calc(var(--timeline-map-height) + 26rem);
+  --timeline-ruler-fade: var(--space-3);
+  --timeline-stacked-fade: var(--space-10);
   position: relative;
   container-type: inline-size;
 }
@@ -209,7 +211,7 @@
     position: absolute;
     inset-inline-end: var(--timeline-panel-padding);
     inset-block-end: calc(
-      100% + var(--timeline-scrubber-height) + var(--space-2)
+      100% + var(--timeline-stacked-fade) + var(--timeline-scrubber-height) + var(--space-2)
     );
   }
   .timeline-map:has(.timeline-canvas) + :is(.timeline-welcome, .timeline-inspector)
@@ -295,54 +297,36 @@
 .timeline-map:has(.timeline-canvas) > .timeline-scrubber {
   z-index: 2;
   position: absolute;
-  inset: auto 0 0;
+  inset: auto 0 var(--timeline-ruler-fade);
   background: transparent;
   isolation: isolate;
 }
 .timeline-map:has(.timeline-canvas) > .timeline-scrubber::before {
   content: "";
   position: absolute;
-  inset: calc(-1 * var(--space-16)) 0 0;
+  inset: 100% 0 auto;
+  block-size: var(--timeline-ruler-fade);
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(
-    to top,
-    var(--map-hud),
-    color-mix(in srgb, var(--map-hud) 74%, transparent) 24%,
-    color-mix(in srgb, var(--map-hud) 38%, transparent) 52%,
-    color-mix(in srgb, var(--map-hud) 9%, transparent) 80%,
-    transparent
-  );
-  opacity: 0.8;
-  transition: opacity 180ms ease-out;
-}
-.timeline-map:has(.timeline-canvas) > .timeline-scrubber:focus-within::before {
-  opacity: 1;
-}
-@media (hover: hover) {
-  .timeline-map:has(.timeline-canvas) > .timeline-scrubber:hover::before {
-    opacity: 1;
-  }
+  background: linear-gradient(to bottom, transparent, var(--map-hud));
 }
 .timeline-map:has(.timeline-canvas) {
   overflow: hidden;
 }
 
 @container (width < 680px) {
-  /* Paint one paper surface across the join so the grain and color carry through. */
+  /* Keep the paper transition below the ruler so its ticks sit on the map. */
   .timeline-stage:has(.timeline-map + :is(.timeline-welcome, .timeline-inspector)):has(.timeline-canvas)::before {
-    --timeline-seam-fade: var(--space-22);
     content: "";
     position: absolute;
     inset: auto 0 0;
     z-index: 1;
-    block-size: calc(var(--timeline-stack-height) * 0.35 + var(--timeline-seam-fade));
+    block-size: calc(var(--timeline-stack-height) * 0.35 + var(--timeline-stacked-fade));
     background-color: var(--map-cream);
     mask-image: linear-gradient(
       to bottom,
       transparent,
-      color-mix(in srgb, currentColor 84%, transparent) calc(var(--timeline-seam-fade) * 0.48),
-      currentColor var(--timeline-seam-fade)
+      currentColor var(--timeline-stacked-fade)
     );
     pointer-events: none;
   }
@@ -352,17 +336,10 @@
     backdrop-filter: none;
   }
   .timeline-map:has(.timeline-canvas):has(+ :is(.timeline-welcome, .timeline-inspector)) > .timeline-scrubber {
-    --map-accent: var(--map-paper-accent);
-    color: var(--map-ink);
+    inset-block-end: var(--timeline-stacked-fade);
   }
   .timeline-map:has(.timeline-canvas):has(+ :is(.timeline-welcome, .timeline-inspector)) > .timeline-scrubber::before {
     display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .timeline-map:has(.timeline-canvas) > .timeline-scrubber::before {
-    transition: none;
   }
 }
 

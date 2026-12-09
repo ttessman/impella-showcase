@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from "react";
-import { timelineDate } from "../../../utils/timeline";
+import { timelineCommitHref, timelineDate } from "../../../utils/timeline";
 import { Button } from "../Button/Button";
 import { Icon } from "../Icon/Icon";
 import type { Milestone, TimelineSource } from "./Timeline";
@@ -53,6 +53,7 @@ export function MilestoneChanges({
       >
         <dl className="milestone-dates">
           {m.evidence.map((change) => {
+            const href = timelineCommitHref(change.commitUrl);
             const date = (
               <time dateTime={change.date}>{timelineDate(change.date)}</time>
             );
@@ -74,6 +75,15 @@ export function MilestoneChanges({
                 onPointerLeave={
                   onHighlightEvidence ? () => setHovered(undefined) : undefined
                 }
+                onFocus={
+                  onHighlightEvidence
+                    ? (event) => {
+                        if (event.target.matches(":focus-visible"))
+                          setFocused(change.id);
+                      }
+                    : undefined
+                }
+                onBlur={onHighlightEvidence ? () => setFocused(undefined) : undefined}
               >
                 <dt>
                   {change.personalContribution && (
@@ -88,11 +98,6 @@ export function MilestoneChanges({
                       size="small"
                       aria-label={`${timelineDate(change.date)}: ${change.summary}. Highlight on the trail`}
                       aria-pressed={pinned === change.id}
-                      onFocus={(event) => {
-                        if (event.currentTarget.matches(":focus-visible"))
-                          setFocused(change.id);
-                      }}
-                      onBlur={() => setFocused(undefined)}
                       onClick={() =>
                         setPinned((previous) =>
                           previous === change.id ? undefined : change.id,
@@ -106,7 +111,19 @@ export function MilestoneChanges({
                   )}
                 </dt>
                 <dd>
-                  {change.summary}
+                  {href ? (
+                    <a
+                      className="milestone-commit-link"
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {change.summary} <Icon type="external" size={12} />
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  ) : (
+                    change.summary
+                  )}
                   {!sharedSource && (
                     <small>{sourceLabel(change.sourceId)}</small>
                   )}

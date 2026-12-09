@@ -9,6 +9,7 @@ export type MilestoneEvidence = {
   sourceId: string;
   date: string; // ISO calendar date
   summary: string;
+  commitUrl?: string; // Public URL for the specific change.
   personalContribution?: boolean;
 };
 

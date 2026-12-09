@@ -20,6 +20,10 @@ test("the stacked timeline introduces the project before the first milestone vis
   }
 
   await expect(introduction).toBeVisible();
+  const scrubber = map.getByRole("navigation", { name: "Milestone timeline" });
+  const ruler = (await scrubber.boundingBox())!;
+  const mapBox = (await map.boundingBox())!;
+  expect(mapBox.y + mapBox.height - ruler.y - ruler.height).toBeCloseTo(40, 1);
   const welcomeHeading = introduction.getByRole("heading", {
     name: "See how Impella took shape",
     level: 3,
@@ -73,7 +77,6 @@ test("the stacked timeline introduces the project before the first milestone vis
   await expect(start).toHaveClass(/button-secondary/);
   await expect(start).toHaveCSS("position", "absolute");
   const startBounds = (await start.boundingBox())!;
-  const scrubber = map.getByRole("navigation", { name: "Milestone timeline" });
   expect(startBounds.y + startBounds.height).toBeLessThan(
     (await scrubber.boundingBox())!.y,
   );
@@ -195,7 +198,7 @@ for (const width of [393, 440]) {
 }
 
 for (const theme of ["light", "dark"]) {
-  test(`the ${theme} timeline ticks grow from the frame edge during preview`, async ({
+  test(`the ${theme} timeline ticks grow above the fade during preview`, async ({
     page,
   }, info) => {
     test.skip(
@@ -268,7 +271,7 @@ for (const theme of ["light", "dark"]) {
     const expanded = await bounds();
     expect(await ordinaryHeight()).toBeGreaterThan(restingHeight);
     expect(expanded).toEqual(peek);
-    expect(peek.bottom).toBeCloseTo(peek.frameEdge, 2);
+    expect(peek.frameEdge - peek.bottom).toBeCloseTo(12, 2);
     for (const bottom of peek.tickBottoms)
       expect(bottom).toBeCloseTo(peek.bottom, 2);
     const peak = footer.locator("[data-peak]");
@@ -616,6 +619,7 @@ test("touch dragging previews the scrubber and release visits the chosen change"
   await details.getByRole("button", { name: "View 2 changes" }).tap();
   const changes = page.getByRole("dialog", { name: "Foundation changes" });
   await expect(changes.locator("[data-highlighted]")).toContainText(summary);
+  await expect(changes.getByRole("link")).toHaveCount(0);
   await changes.getByRole("button", { name: "Close foundation changes" }).tap();
   await expect(preview).toHaveCount(0);
 

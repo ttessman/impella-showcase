@@ -79,6 +79,11 @@
     serif;
   overflow-wrap: anywhere;
 }
+.milestone-commit-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .milestone-dates dt button {
   font: inherit;
   color: inherit;
