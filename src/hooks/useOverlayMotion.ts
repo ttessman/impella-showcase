@@ -1,4 +1,6 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import type { RefObject } from "react";
+import { flushSync } from "react-dom";
 
 type OverlayMotion = "enter" | "exit" | "fade-out" | "hide" | "idle";
 
@@ -38,4 +40,46 @@ export function useFadingValue<T>(value: T | undefined, trackingKey: string, red
       },
     },
   };
+}
+
+/** Turn the same surface over, changing its contents while it is edge-on. */
+export function usePanelFlip(
+  panelRef: RefObject<HTMLElement | null>,
+  face: string | undefined,
+  animate: boolean,
+) {
+  const visibleFace = useRef<string | undefined>(undefined);
+  const [displayed, setDisplayed] = useState<string>();
+  useEffect(() => {
+    if (visibleFace.current === face) return;
+    const panel = panelRef.current;
+    const showFace = () => {
+      visibleFace.current = face;
+      setDisplayed(face);
+    };
+    if (!panel || !animate) {
+      showFace();
+      return;
+    }
+    const direction = face ? 1 : -1;
+    const edge = (angle: number) => `perspective(1100px) rotateY(${angle}deg)`;
+    const outgoing = panel.animate(
+      [{ transform: edge(0) }, { transform: edge(-90 * direction) }],
+      { duration: 140, easing: "ease-in", fill: "forwards" },
+    );
+    let incoming: Animation | undefined;
+    outgoing.onfinish = () => {
+      flushSync(showFace);
+      incoming = panel.animate(
+        [{ transform: edge(90 * direction) }, { transform: edge(0) }],
+        { duration: 170, easing: "ease-out" },
+      );
+      outgoing.cancel();
+    };
+    return () => {
+      outgoing.cancel();
+      incoming?.cancel();
+    };
+  }, [animate, face, panelRef]);
+  return animate ? displayed : face;
 }

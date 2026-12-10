@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent, RefObject } from "react";
+import type { TimelinePreview } from "../../../hooks/useTimelineInteraction";
 import { timelineDate, timelineMonth } from "../../../utils/timeline";
 import { Button } from "../Button/Button";
 import type { Milestone, MilestoneEvidence } from "./Timeline";
@@ -13,12 +14,9 @@ type TimelineScrubberProps = {
   destinationId?: string;
   preview?: Milestone;
   previewEvidence?: MilestoneEvidence;
-  scrubPreview?: { milestone: string; change?: string };
+  scrubPreview?: TimelinePreview;
   reduced: boolean;
-  onClearPreview: () => void;
-  onHover: (milestoneId?: string) => void;
-  onFocus: (milestoneId?: string) => void;
-  onPreview: (milestone: Milestone, change?: MilestoneEvidence) => void;
+  onPreviewChange: (preview?: TimelinePreview) => void;
   onVisit: (milestoneId: string, evidenceId?: string) => void;
 };
 
@@ -41,13 +39,10 @@ export function TimelineScrubber({
   previewEvidence,
   scrubPreview,
   reduced,
-  onClearPreview,
-  onHover,
-  onFocus,
-  onPreview,
+  onPreviewChange,
   onVisit,
 }: TimelineScrubberProps) {
-  const [hoveredTick, setHoveredTick] = useState<number>();
+  const [settlingTick, setSettlingTick] = useState<number>();
   const settlingFrame = useRef(0);
   const hoverPreview = useRef<{
     timer?: ReturnType<typeof setTimeout>;
@@ -102,16 +97,17 @@ export function TimelineScrubber({
     cancelAnimationFrame(settlingFrame.current);
     settlingFrame.current = 0;
     if (reduced || from === to) {
-      setHoveredTick(undefined);
+      setSettlingTick(undefined);
       return;
     }
+    setSettlingTick(from);
     let start: number | undefined;
     function step(now: number) {
       start ??= now;
       const t = Math.min(1, (now - start) / 240);
-      setHoveredTick(to + (from - to) * (1 - t) ** 3);
+      setSettlingTick(to + (from - to) * (1 - t) ** 3);
       settlingFrame.current = t < 1 ? requestAnimationFrame(step) : 0;
-      if (t === 1) setHoveredTick(undefined);
+      if (t === 1) setSettlingTick(undefined);
     }
     settlingFrame.current = requestAnimationFrame(step);
   }
@@ -145,27 +141,38 @@ export function TimelineScrubber({
     clearTimeout(hoverPreview.current.timer);
     hoverPreview.current = {};
   }
-  function previewTick(tick: number, stop: ScrubberStop, hovering = false) {
+  function publishPreview(preview: TimelinePreview) {
     cancelAnimationFrame(settlingFrame.current);
     settlingFrame.current = 0;
-    setHoveredTick(tick);
+    setSettlingTick(undefined);
+    onPreviewChange(preview);
+  }
+  function clearPreview() {
+    clearHoverPreview();
+    onPreviewChange(undefined);
+  }
+  function previewTick(tick: number, stop: ScrubberStop, hovering = false) {
     const record = nearestRecord(tick, stop);
-    const publish = () => onPreview(record?.milestone ?? stop.milestone, record?.change);
+    const preview = {
+      milestone: (record?.milestone ?? stop.milestone).id,
+      change: record?.change.id,
+      tick,
+    };
     if (!hovering) {
       clearHoverPreview();
-      publish();
+      publishPreview(preview);
       return;
     }
     const hover = hoverPreview.current;
     if (hover.active) {
-      publish();
+      publishPreview(preview);
       return;
     }
     clearTimeout(hover.timer);
     hover.timer = setTimeout(() => {
       hover.timer = undefined;
       hover.active = true;
-      publish();
+      publishPreview(preview);
     }, hoverPreviewDelay);
   }
   function visitTick(tick: number, stop: ScrubberStop) {
@@ -214,10 +221,7 @@ export function TimelineScrubber({
     if (!drag.dragging) return;
     const position = visit && touchPosition(event.currentTarget, event.clientX);
     if (position) visitTick(position.tick, position.stop);
-    else {
-      setHoveredTick(undefined);
-      onClearPreview();
-    }
+    else clearPreview();
   }
   const previewIndex = milestones.findIndex((m) => m.id === preview?.id);
   const last = milestones.at(-1);
@@ -229,19 +233,17 @@ export function TimelineScrubber({
         ? "Start"
         : undefined);
   const peakTick =
-    hoveredTick ?? (previewIndex >= 0 ? previewIndex * interval : undefined);
+    settlingTick ?? scrubPreview?.tick ?? (previewIndex >= 0 ? previewIndex * interval : undefined);
   return (
     <nav
       className="timeline-scrubber"
       aria-label="Milestone timeline"
       data-scrubbing={Boolean(scrubPreview) || undefined}
+      data-settling={settlingTick !== undefined || undefined}
       ref={rail}
       onPointerLeave={() => {
         if (touchDrag.current?.dragging) return;
-        clearHoverPreview();
-        onClearPreview();
-        onHover(undefined);
-        if (!settlingFrame.current) setHoveredTick(undefined);
+        clearPreview();
       }}
     >
       <div className="timeline-scrub-caption" aria-hidden="true">
@@ -299,9 +301,6 @@ export function TimelineScrubber({
                 aria-current={m.id === selectedId ? "step" : undefined}
                 aria-expanded={m.id === selectedId}
                 aria-label={`${m.label ?? m.title}, ${timelineMonth(m.start)}${preview?.id === m.id && previewEvidence ? ", " + timelineDate(previewEvidence.date) + ", " + previewEvidence.summary : ""}`}
-                onPointerEnter={(e) => {
-                  if (e.pointerType !== "touch") onHover(m.id);
-                }}
                 onPointerMove={(event) => {
                   if (event.pointerType === "touch" || event.buttons !== 0) return;
                   const tick = pointerTick(
@@ -313,17 +312,16 @@ export function TimelineScrubber({
                   previewTick(tick, stop, true);
                 }}
                 onFocus={(event) => {
-                  onFocus(m.id);
                   if (event.currentTarget.matches(":focus-visible")) {
                     clearHoverPreview();
-                    onPreview(m, nearestRecord(center, stop)?.change);
+                    publishPreview({
+                      milestone: m.id,
+                      change: nearestRecord(center, stop)?.change.id,
+                      tick: center,
+                    });
                   }
                 }}
-                onBlur={() => {
-                  clearHoverPreview();
-                  onFocus(undefined);
-                  onClearPreview();
-                }}
+                onBlur={clearPreview}
                 onKeyDown={(e) => {
                   if (
                     m.evidence.length &&
@@ -348,12 +346,13 @@ export function TimelineScrubber({
                             ),
                           );
                     const change = m.evidence[dest];
-                    setHoveredTick(
-                      Array.from(changeTicks).find(
+                    publishPreview({
+                      milestone: m.id,
+                      change: change.id,
+                      tick: Array.from(changeTicks).find(
                         ([, item]) => item.change === change,
                       )?.[0],
-                    );
-                    onPreview(m, change);
+                    });
                     return;
                   }
                   const keys = {
@@ -365,10 +364,6 @@ export function TimelineScrubber({
                   if (!Object.hasOwn(keys, e.key)) return;
                   e.preventDefault();
                   e.stopPropagation();
-                  cancelAnimationFrame(settlingFrame.current);
-                  settlingFrame.current = 0;
-                  onHover(undefined);
-                  setHoveredTick(undefined);
                   const nextIndex = Math.max(
                     0,
                     Math.min(
@@ -385,7 +380,7 @@ export function TimelineScrubber({
                 onClick={(event) => {
                   const initialTick =
                     event.detail === 0
-                      ? (hoveredTick ?? center)
+                      ? (scrubPreview?.milestone === m.id ? scrubPreview.tick ?? center : center)
                       : pointerTick(
                           stop,
                           event.target,

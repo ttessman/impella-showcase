@@ -73,15 +73,12 @@
 .timeline-scrubber [data-waypoint]:focus-visible {
   outline-offset: -2px;
 }
-.timeline-scrubber:focus-within {
+.timeline-scrubber:is(:focus-within, [data-scrubbing], [data-settling]) {
   --scrub-lift: 0.6;
 }
 /* Between previews each tick returns to its resting scale on the same baseline. */
 @media (hover: hover) {
-  .timeline-scrubber:hover {
-    --scrub-lift: 0.6;
-  }
-  .timeline-scrubber:not(:hover):not(:focus-within):not([data-scrubbing])
+  .timeline-scrubber:not(:focus-within):not([data-scrubbing]):not([data-settling])
     .timeline-tick {
     transform: scaleY(var(--rest-scale, 1));
   }

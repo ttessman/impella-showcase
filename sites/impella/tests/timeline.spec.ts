@@ -163,6 +163,8 @@ for (const width of [393, 440]) {
     await introduction
       .getByRole("button", { name: "Explore the project" })
       .tap();
+    await expect(timeline).toHaveAttribute("data-transition-id", /\d+/);
+    const visitId = Number(await timeline.getAttribute("data-transition-id"));
     await expect(timeline).toHaveAttribute("data-phase", "inspecting");
 
     const frames = timeline.evaluate((reader) => new Promise((resolve) => {
@@ -192,6 +194,7 @@ for (const width of [393, 440]) {
       requestAnimationFrame(sample);
     }));
     await timeline.getByRole("button", { name: "Return to project history" }).tap();
+    await expect(timeline).toHaveAttribute("data-transition-id", String(visitId + 1));
     await expect(introduction).toBeVisible();
     expect(await frames).toEqual({ sawReturn: true, stable: true });
   });
@@ -272,6 +275,7 @@ for (const theme of ["light", "dark"]) {
     );
     expect(corner!.y).toBeLessThan(mapBox!.y + 32);
     await footer.getByRole("button", { name: /^Renderer,/ }).hover();
+    await expect(map.locator("h2")).toHaveText("Renderer");
     const expanded = await bounds();
     expect(await ordinaryHeight()).toBeGreaterThan(restingHeight);
     expect(expanded).toEqual(peek);
@@ -287,7 +291,6 @@ for (const theme of ["light", "dark"]) {
     ]);
     expect(heights[0]).toBeGreaterThan(heights[1]);
     expect(heights[1]).toBeGreaterThan(heights[2]);
-    await expect(map.locator("h2")).toHaveText("Renderer");
     const ticks = footer.locator(".timeline-tick");
     await expect(ticks.first()).toHaveAttribute("data-stop", "true");
     await expect(ticks.last()).toHaveAttribute("data-stop", "true");
@@ -694,14 +697,20 @@ test("scrubbing previews change copy in the heading and visiting clears it", asy
   const detailsBounds = (await details.boundingBox())!;
   if (inline) {
     await leaveRail();
-    const tickBounds = (await tick.boundingBox())!;
+    const caption = map.locator(".timeline-scrub-caption");
+    await expect(caption).toContainText("Foundation");
+    const before = await caption.textContent();
+    const handoffTick = map.locator('[data-waypoint="handoff"] [data-stop]');
+    const tickBounds = (await handoffTick.boundingBox())!;
     const x = tickBounds.x + tickBounds.width / 2;
     await page.mouse.move(x, tickBounds.y + tickBounds.height / 2);
     expect(await details.getAttribute("data-scrubbing")).toBeNull();
+    expect(await caption.textContent()).toBe(before);
     await page.mouse.move(x, tickBounds.y + tickBounds.height + 8);
     await page.waitForTimeout(150);
     await expect(details).toBeVisible();
     await expect(subhead).toHaveCount(0);
+    await expect(caption).toHaveText(before!);
   }
   if (info.project.name === "mobile") {
     await changesTrigger.tap();

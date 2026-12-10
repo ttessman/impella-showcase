@@ -1,13 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 
 /** Hover/focus previews can be pinned by click or tap; Radix owns positioning. */
-export function usePreviewPopover() {
+export function usePreviewPopover(controlled?: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const trigger = useRef<HTMLButtonElement>(null);
   const content = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = controlled?.open ?? uncontrolledOpen;
+  const setOpen = controlled?.onOpenChange ?? setUncontrolledOpen;
   const pinned = useRef(false);
   const suppressFocus = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => {
+    if (!open) {
+      pinned.current = false;
+      clearTimeout(timer.current);
+    }
+  }, [open]);
   function cancelClose() {
     clearTimeout(timer.current);
   }
@@ -52,7 +63,7 @@ export function usePreviewPopover() {
       clearTimeout(timer.current);
       window.removeEventListener("scroll", checkAnchor, true);
     };
-  }, []);
+  }, [setOpen]);
   return {
     open,
     trigger,

@@ -40,15 +40,6 @@ export type TimelinePosition =
       transitionId: number;
     };
 
-export type MilestoneNavigation = {
-  position: TimelinePosition;
-  select: (milestoneId: string) => void;
-  next: () => void;
-  close: () => void;
-  cancelTransition: () => void;
-  arrive: (transitionId: number) => void;
-};
-
 export type TimelineMarkerProps = {
   milestone: Milestone;
   reducedMotion?: boolean;
@@ -75,7 +66,7 @@ export type TimelineSceneProps = {
   resetRequest?: number;
   onViewAdjustedChange?: (adjusted: boolean) => void;
   onSelect: (milestoneId: string, evidenceId?: string) => void;
-  onArrive: MilestoneNavigation["arrive"];
+  onArrive: (transitionId: number) => void;
 };
 
 export type TimelinePresets = {
@@ -106,9 +97,11 @@ import {
   lazy,
   Suspense,
 } from "react";
-import { flushSync } from "react-dom";
-import { useFadingValue, useOverlayMotion } from "../../../hooks/useOverlayMotion";
-import { useMilestones } from "../../../hooks/useMilestones";
+import { useFadingValue, useOverlayMotion, usePanelFlip } from "../../../hooks/useOverlayMotion";
+import {
+  useTimelineInteraction,
+  type TimelinePreview,
+} from "../../../hooks/useTimelineInteraction";
 import { Button } from "../Button/Button";
 import { MilestoneViewer } from "./MilestoneViewer";
 import { TimelineChangesControl } from "./TimelineChangesControl";
@@ -143,61 +136,44 @@ export function Timeline({
   scene,
   marker,
 }: TimelineProps) {
-  const [active, setActive] = useState(false),
-    [failed, setFailed] = useState(false),
-    [visible, setVisible] = useState(false),
-    [reduced, setReduced] = useState(false);
-  const [focusedMilestoneId, setFocusedMilestoneId] = useState<string>();
-  const [hoveredStop, setHoveredStop] = useState<string>();
-  const help = usePreviewPopover();
-  const { open: helpOpen, close: closeHelp } = help;
-  const [resetRequest, setResetRequest] = useState(0);
-  const [viewAdjusted, setViewAdjusted] = useState(false);
-  const [changePreview, setChangePreview] = useState<{
-    milestone: string;
-    change: string;
-  }>();
-  const [scrubPreview, setScrubPreview] = useState<{
-    milestone: string;
-    change?: string;
-  }>();
-  const [hasScrubbed, setHasScrubbed] = useState(false);
-  const [chosenChange, setChosenChange] = useState<typeof changePreview>();
-  const [changesFor, setChangesFor] = useState<string>();
-  const previewChange = useCallback((milestone?: string, change?: string) => {
-    setChangePreview(milestone && change ? { milestone, change } : undefined);
-  }, []);
-  const [mapHover, setMapHover] = useState<string>();
-  const [hasExplored, setHasExplored] = useState(false);
-  const [highlight, setHighlight] = useState<{
-    milestone: string;
-    evidence?: string;
-  }>();
+  const [interaction, dispatch] = useTimelineInteraction(milestones);
+  const {
+    active, failed, visible, reduced, position, changesFor, chosenChange,
+    closingMilestone, focusOrigin, highlight, resetRequest, viewAdjusted,
+    hasExplored, hasScrubbed, controlsOpen: helpOpen,
+  } = interaction;
+  const scrubPreview = interaction.previews.scrubber;
+  const ready = useClientReady();
+  const stage = useRef<HTMLDivElement>(null);
+  const { width: stageWidth } = useElementSize(stage);
+  // Match the container queries for stacked and compact desktop panels.
+  const stacked = stageWidth < 680;
+  const inlineChanges = !stacked && (desktopChanges === "flip" || stageWidth < 1160);
+  const updateControls = useCallback((open: boolean) => {
+    dispatch({ type: "controls", open, dismissPeek: open && !stacked && !inlineChanges });
+  }, [dispatch, stacked, inlineChanges]);
+  const help = usePreviewPopover({ open: helpOpen, onOpenChange: updateControls });
   const root = useRef<HTMLElement>(null);
   useEffect(() => {
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReduced(mq.matches);
+    const sync = () => dispatch({ type: "motion-preference", reduced: mq.matches });
     sync();
     mq.addEventListener("change", sync);
     const observer = new IntersectionObserver(([entry]) =>
-      setVisible(entry.isIntersecting),
+      dispatch({ type: "visibility", visible: entry.isIntersecting }),
     );
     if (root.current) observer.observe(root.current);
     return () => {
       observer.disconnect();
       mq.removeEventListener("change", sync);
     };
-  }, []);
-  const nav = useMilestones(
-    milestones,
-    active && visible && !failed && !reduced,
-  );
+  }, [dispatch]);
   const appearance = timelineAppearance({ scene, marker });
   const sceneComponent = presets?.scenes[appearance.scene];
   const transition =
-    "transitionId" in nav.position ? nav.position.transitionId : undefined;
-  const inspecting = nav.position.phase === "inspecting";
-  const showIntro = !hasExplored && nav.position.phase === "overview";
+    "transitionId" in position ? position.transitionId : undefined;
+  const inspecting = position.phase === "inspecting";
+  const showIntro = !hasExplored && position.phase === "overview";
   const canPan =
     active &&
     visible &&
@@ -205,32 +181,11 @@ export function Timeline({
     transition === undefined &&
     !sceneComponent;
   const canCancelTravel =
-    "toId" in nav.position &&
-    (!("fromId" in nav.position) || nav.position.fromId !== nav.position.toId);
-  function visitMilestone(id: string, evidenceId?: string) {
-    setChangesFor(undefined);
-    previewChange();
-    setScrubPreview(undefined);
-    setChosenChange(
-      evidenceId ? { milestone: id, change: evidenceId } : undefined,
-    );
-    origin.current = id;
-    setHasExplored(true);
-    closeHelp();
-    nav.select(id);
+    "toId" in position &&
+    (!("fromId" in position) || position.fromId !== position.toId);
+  function visitMilestone(milestoneId: string, evidenceId?: string) {
+    dispatch({ type: "visit", milestoneId, evidenceId });
   }
-  useEffect(() => {
-    if (transition !== undefined && (failed || !visible || reduced))
-      nav.arrive(transition);
-  }, [transition, failed, visible, reduced, nav]);
-
-  const ready = useClientReady();
-  const origin = useRef<string | undefined>(undefined);
-  const stage = useRef<HTMLDivElement>(null);
-  const { width: stageWidth } = useElementSize(stage);
-  // Match the container queries for stacked and compact desktop panels.
-  const stacked = stageWidth < 680;
-  const inlineChanges = !stacked && (desktopChanges === "flip" || stageWidth < 1160);
   const inspector = useRef<HTMLDivElement>(null);
   const detailBody = useRef<HTMLDivElement>(null);
   const detailBodyId = useId();
@@ -248,68 +203,30 @@ export function Timeline({
     return () => observer.disconnect();
   }, [hasStops]);
   const id =
-    nav.position.phase === "inspecting"
-      ? nav.position.milestoneId
-      : "fromId" in nav.position
-        ? nav.position.fromId
+    position.phase === "inspecting"
+      ? position.milestoneId
+      : "fromId" in position
+        ? position.fromId
         : undefined;
   const highlightEvidence = useCallback(
-    (evidence?: string) => {
-      if (id) setHighlight({ milestone: id, evidence });
+    (evidenceId?: string) => {
+      if (id) dispatch({ type: "highlight-change", milestoneId: id, evidenceId });
     },
-    [id],
+    [dispatch, id],
   );
   const index = milestones.findIndex((m) => m.id === id);
   const selected = milestones[index];
-  const [closingMilestone, setClosingMilestone] = useState<Milestone>();
-  const returning = nav.position.phase === "returning";
+  const returning = position.phase === "returning";
   const panel = selected ?? (returning ? closingMilestone : undefined);
   const hasChanges = Boolean(panel?.evidence.length);
   const changesOpen = Boolean(selected && changesFor === selected.id);
   const requestedFace = inlineChanges && changesOpen ? selected?.id : undefined;
-  const visibleFace = useRef<string | undefined>(undefined);
-  const [flippedFor, setFlippedFor] = useState<string>();
+  const displayedFace = usePanelFlip(inspector, requestedFace, inlineChanges && inspecting && !reduced);
   const showingChanges = inlineChanges && inspecting && Boolean(
-    selected && (reduced ? requestedFace : flippedFor) === selected.id,
+    selected && displayedFace === selected.id,
   );
   const changesPeek = !stacked && !inlineChanges && changesOpen && !helpOpen;
-  if (helpOpen && changesOpen && !stacked && !inlineChanges) {
-    setChangesFor(undefined);
-    setHighlight(undefined);
-  }
   const onChangeHighlight = active && visible && !failed ? highlightEvidence : undefined;
-  useEffect(() => {
-    if (visibleFace.current === requestedFace) return;
-    const panel = inspector.current;
-    const showFace = () => {
-      visibleFace.current = requestedFace;
-      setFlippedFor(requestedFace);
-    };
-    if (!panel || reduced || !inlineChanges || !inspecting) {
-      showFace();
-      return;
-    }
-    const direction = requestedFace ? 1 : -1;
-    const edge = (angle: number) => `perspective(1100px) rotateY(${angle}deg)`;
-    const outgoing = panel.animate(
-      [{ transform: edge(0) }, { transform: edge(-90 * direction) }],
-      { duration: 140, easing: "ease-in", fill: "forwards" },
-    );
-    let incoming: Animation | undefined;
-    outgoing.onfinish = () => {
-      // The edge hides the content change, including the footer controls.
-      flushSync(showFace);
-      incoming = panel.animate(
-        [{ transform: edge(90 * direction) }, { transform: edge(0) }],
-        { duration: 170, easing: "ease-out" },
-      );
-      outgoing.cancel();
-    };
-    return () => {
-      outgoing.cancel();
-      incoming?.cancel();
-    };
-  }, [requestedFace, reduced, inlineChanges, inspecting]);
   useEffect(() => {
     if (!showingChanges || !detailBody.current) return;
     detailBody.current.scrollTop = 0;
@@ -344,29 +261,21 @@ export function Timeline({
   const chosenId =
     chosenChange?.milestone === id ? chosenChange?.change : undefined;
   function close() {
-    setChangesFor(undefined);
-    previewChange();
-    setScrubPreview(undefined);
-    setChosenChange(undefined);
-    setHighlight(undefined);
-    setClosingMilestone(selected);
-    if (id) origin.current = id;
-    nav.close();
+    dispatch({ type: "close-milestone" });
   }
   useEffect(() => {
-    if (nav.position.phase === "overview" && origin.current) {
+    if (position.phase === "overview" && focusOrigin) {
       const button = Array.from(
         rail.current?.querySelectorAll<HTMLButtonElement>("[data-waypoint]") ??
           [],
-      ).find((button) => button.dataset.waypoint === origin.current);
+      ).find((button) => button.dataset.waypoint === focusOrigin);
       button?.focus({ preventScroll: true });
-      setScrubPreview(undefined);
-      origin.current = undefined;
+      dispatch({ type: "restore-overview-focus" });
     }
-  }, [nav.position.phase]);
+  }, [dispatch, focusOrigin, position.phase]);
   const swipeMilestones = useTouchSwipe(
     hasStops && !helpOpen && !changesFor &&
-      (nav.position.phase === "overview" || inspecting)
+      (position.phase === "overview" || inspecting)
       ? (direction) => {
           const destination = direction === "previous"
             ? milestones[index - 1]
@@ -375,28 +284,20 @@ export function Timeline({
         }
       : undefined,
   );
-  const destinationId = "toId" in nav.position ? nav.position.toId : undefined;
+  const destinationId = "toId" in position ? position.toId : undefined;
   const destination = milestones.find((m) => m.id === destinationId);
   const movingBetweenStops =
     !reduced &&
     Boolean(
       destination &&
-      (nav.position.phase === "travelling" ||
-        nav.position.phase === "relocating"),
+      (position.phase === "travelling" ||
+        position.phase === "relocating"),
     );
+  const previewItem = scrubPreview ?? interaction.previews["map-change"];
   const preview =
-    milestones.find(
-      (m) =>
-        m.id ===
-        (scrubPreview?.milestone ??
-          changePreview?.milestone ??
-          mapHover ??
-          hoveredStop ??
-          focusedMilestoneId),
-    ) ??
-    destination ??
-    selected;
-  const previewItem = scrubPreview ?? changePreview;
+    milestones.find((m) =>
+      m.id === (previewItem?.milestone ?? interaction.previews["map-marker"]?.milestone),
+    ) ?? destination ?? selected;
   const previewEvidence = preview?.evidence.find(
     (change) => change.id === previewItem?.change,
   );
@@ -406,15 +307,27 @@ export function Timeline({
   const heading = useFadingValue(scrubPreview?.milestone ?? (selected ? undefined : null), "timeline.title", reduced);
   const headingMilestone = milestones.find((milestone) => milestone.id === heading.displayed);
   const summary = useFadingValue(subhead, "timeline.subhead", reduced);
-  function scrub(milestone: Milestone, change?: MilestoneEvidence) {
-    setHasScrubbed(true);
-    setScrubPreview({ milestone: milestone.id, change: change?.id });
+  function previewScrubber(preview?: TimelinePreview) {
+    dispatch({ type: "preview", source: "scrubber", preview });
   }
+  const previewMapMarker = useCallback((milestone?: string) => {
+    dispatch({ type: "preview", source: "map-marker", preview: milestone ? { milestone } : undefined });
+  }, [dispatch]);
+  const previewMapChange = useCallback((milestone?: string, change?: string) => {
+    dispatch({ type: "preview", source: "map-change", preview: milestone && change ? { milestone, change } : undefined });
+  }, [dispatch]);
+  const reportViewAdjusted = useCallback((adjusted: boolean) => {
+    dispatch({ type: "view-adjusted", adjusted });
+  }, [dispatch]);
+  const arrive = useCallback((transitionId: number) => {
+    dispatch({ type: "arrive", transitionId });
+  }, [dispatch]);
   const last = milestones.at(-1);
   return (
     <section
       ref={root}
-      data-phase={nav.position.phase}
+      data-phase={position.phase}
+      data-transition-id={transition}
       className="timeline-reader"
       aria-label={title}
       onKeyDown={(e) => {
@@ -422,15 +335,14 @@ export function Timeline({
         if (helpOpen) return;
         if (e.key === "Escape" && canCancelTravel) {
           e.preventDefault();
-          nav.cancelTransition();
+          dispatch({ type: "cancel-travel" });
           return;
         }
         if (!inspecting || !selected) return;
         if (e.key === "Escape") {
           e.preventDefault();
           if (inlineChanges && changesOpen) {
-            setChangesFor(undefined);
-            setHighlight(undefined);
+            dispatch({ type: "changes" });
             changesTrigger.current?.focus({ preventScroll: true });
             return;
           }
@@ -488,10 +400,7 @@ export function Timeline({
                 hasEvidence={milestones.some((milestone) => milestone.evidence.length > 0)}
                 hasMultipleMilestones={milestones.length > 1}
                 viewAdjusted={viewAdjusted}
-                onRecenter={() => {
-                  closeHelp();
-                  setResetRequest((value) => value + 1);
-                }}
+                onRecenter={() => dispatch({ type: "recenter" })}
               />
             )}
             {heading.displayed !== undefined && (
@@ -510,7 +419,7 @@ export function Timeline({
               data-touch-swipe={!sceneComponent || undefined}
               {...(!sceneComponent ? swipeMilestones : undefined)}
             >
-              <SceneBoundary onFailure={() => setFailed(true)}>
+              <SceneBoundary onFailure={() => dispatch({ type: "scene-failed" })}>
                 <Suspense fallback={null}>
                   <Viewport
                     Scene={sceneComponent}
@@ -518,22 +427,22 @@ export function Timeline({
                     milestones={milestones}
                     stacked={stacked}
                     showIntro={showIntro}
-                    focusedMilestoneId={hoveredStop ?? focusedMilestoneId}
-                    onHoverMilestone={setMapHover}
+                    focusedMilestoneId={scrubPreview?.milestone}
+                    onHoverMilestone={previewMapMarker}
                     resetRequest={resetRequest}
-                    onViewAdjustedChange={setViewAdjusted}
-                    onPreviewChange={previewChange}
+                    onViewAdjustedChange={reportViewAdjusted}
+                    onPreviewChange={previewMapChange}
                     activeEvidenceMilestoneId={previewItem?.milestone ?? id}
                     activeEvidenceId={
                       previewItem?.change ??
                       (highlight?.milestone === id
-                        ? highlight?.evidence
+                        ? highlight?.change
                         : undefined) ??
                       chosenId
                     }
-                    position={nav.position}
+                    position={position}
                     reducedMotion={reduced}
-                    onArrive={nav.arrive}
+                    onArrive={arrive}
                     onSelect={(id, evidenceId) => {
                       const b = Array.from(
                         root.current?.querySelectorAll<HTMLButtonElement>(
@@ -543,8 +452,8 @@ export function Timeline({
                       b?.focus({ preventScroll: true });
                       visitMilestone(id, evidenceId);
                     }}
-                    onReady={() => setActive(true)}
-                    onFailure={() => setFailed(true)}
+                    onReady={() => dispatch({ type: "scene-ready" })}
+                    onFailure={() => dispatch({ type: "scene-failed" })}
                   />
                 </Suspense>
               </SceneBoundary>
@@ -561,10 +470,7 @@ export function Timeline({
               previewEvidence={previewEvidence}
               scrubPreview={scrubPreview}
               reduced={reduced}
-              onClearPreview={() => setScrubPreview(undefined)}
-              onHover={setHoveredStop}
-              onFocus={setFocusedMilestoneId}
-              onPreview={scrub}
+              onPreviewChange={previewScrubber}
               onVisit={visitMilestone}
             />
           )}
@@ -614,11 +520,10 @@ export function Timeline({
                         inlineTriggerRef={changesTrigger}
                         open={inlineChanges ? showingChanges : stacked ? changesOpen : changesPeek}
                         disabled={returning || movingBetweenStops}
-                        onOpenChange={(open) => {
-                          if (open) closeHelp();
-                          else setHighlight(undefined);
-                          setChangesFor(open ? panel.id : undefined);
-                        }}
+                        onOpenChange={(open) => dispatch({
+                          type: "changes",
+                          milestoneId: open ? panel.id : undefined,
+                        })}
                       />
                     )}
                     {!showingChanges && milestones.length > 1 && (
