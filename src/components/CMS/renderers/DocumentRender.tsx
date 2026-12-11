@@ -3,6 +3,11 @@ import {
   useBundleRegistry,
 } from "../../../hooks/useBundleRegistry";
 import type { BundleRegistry } from "../../../hooks/useBundleRegistry";
+import {
+  TimelinePresetsContext,
+  useTimelinePresets,
+} from "../../../hooks/useTimelinePresets";
+import type { SiteTimelinePresets } from "../../../hooks/useTimelinePresets";
 import { useMemo } from "react";
 import type { PageDocument } from "./ContentViewRender";
 import { DocumentContext } from "../../../hooks/useDocument";
@@ -13,21 +18,36 @@ import { BundleRender } from "./BundleRender";
 export function DocumentRender({
   document,
   bundles,
+  timelinePresets,
 }: {
   document: PageDocument;
   bundles?: BundleRegistry;
+  timelinePresets?: SiteTimelinePresets;
 }) {
   const inherited = useBundleRegistry();
+  const inheritedPresets = useTimelinePresets();
   const registry = useMemo(
     () => ({ ...inherited, ...bundles }),
     [inherited, bundles],
   );
+  const presets = useMemo(
+    () =>
+      timelinePresets
+        ? {
+            scenes: { ...inheritedPresets.scenes, ...timelinePresets.scenes },
+            markers: { ...inheritedPresets.markers, ...timelinePresets.markers },
+          }
+        : inheritedPresets,
+    [inheritedPresets, timelinePresets],
+  );
   const index = useMemo(() => indexDocument(document), [document]);
   return (
     <BundleRegistryContext.Provider value={registry}>
-      <DocumentContext.Provider value={index}>
-        <BundleRender block={document} />
-      </DocumentContext.Provider>
+      <TimelinePresetsContext.Provider value={presets}>
+        <DocumentContext.Provider value={index}>
+          <BundleRender block={document} />
+        </DocumentContext.Provider>
+      </TimelinePresetsContext.Provider>
     </BundleRegistryContext.Provider>
   );
 }

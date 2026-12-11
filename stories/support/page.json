@@ -1041,6 +1041,75 @@
                 "target_id": "example-image"
               },
               "content": "View illustration"
+            },
+            {
+              "id": "example-timeline",
+              "bundle": "timeline",
+              "metadata": {
+                "title": "Field journal timeline",
+                "project_label": "Field Journal",
+                "introduction_title": "Follow the journal build",
+                "introduction": "Explore how the fictional field journal evolved from reading views to collection search.",
+                "end_note": "Later notebooks will study returning readers.",
+                "sources": [
+                  { "id": "reader", "label": "Journal reader" },
+                  { "id": "catalog", "label": "Catalog service" }
+                ]
+              },
+              "content": [
+                {
+                  "id": "example-milestone-reading",
+                  "bundle": "milestone",
+                  "metadata": {
+                    "title": "Read an entry",
+                    "label": "Reading",
+                    "start": "2024-01",
+                    "end": "2024-02",
+                    "outcome": "Readers could open a journal entry from the index.",
+                    "contribution": {
+                      "statement": "I built the entry view and keyboard navigation.",
+                      "support": "Fictional contributor statement for shared CMS examples."
+                    },
+                    "evidence": [
+                      {
+                        "id": "example-entry-route",
+                        "source_id": "reader",
+                        "date": "2024-02-05",
+                        "summary": "Connect index entries to their reading view.",
+                        "personal_contribution": true
+                      }
+                    ]
+                  },
+                  "content": []
+                },
+                {
+                  "id": "example-milestone-search",
+                  "bundle": "milestone",
+                  "metadata": {
+                    "title": "Find a collection",
+                    "label": "Search",
+                    "start": "2024-03",
+                    "end": "2024-04",
+                    "outcome": "Readers could search journal collections by title.",
+                    "evidence": [
+                      {
+                        "id": "example-index-titles",
+                        "source_id": "catalog",
+                        "date": "2024-03-18",
+                        "summary": "Include titles in the collection index."
+                      },
+                      {
+                        "id": "example-search-results",
+                        "source_id": "reader",
+                        "date": "2024-04-02",
+                        "summary": "Present matching collections in the reader.",
+                        "personal_contribution": true
+                      }
+                    ]
+                  },
+                  "content": []
+                }
+              ]
             }
           ]
         }

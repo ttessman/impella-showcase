@@ -178,6 +178,8 @@ test("component parts and variants are nested under their owning families", asyn
     "Shared/CMS/Bundles/Heading/Fields",
     "Shared/CMS/Bundles/Text/BlockText",
     "Shared/CMS/Bundles/Text/BlockText/Fields",
+    "Shared/CMS/Bundles/Timeline",
+    "Shared/CMS/Bundles/Timeline/Milestone",
   ])
     expect(titles.has(title), title).toBe(true);
   for (const title of [

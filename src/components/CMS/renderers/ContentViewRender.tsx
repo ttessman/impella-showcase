@@ -20,6 +20,37 @@ export type SiteIdentity = {
   boundaries: string;
   reconstruction: string;
 };
+export type TimelineLabelsMetadata = {
+  section_label?: string;
+  return_label?: string;
+  intro_title?: string;
+  intro_prompt?: string;
+  explore_cta?: string;
+  contribution_heading?: string;
+  change_singular?: string;
+  change_plural?: string;
+  personal_change_singular?: string;
+  personal_change_plural?: string;
+  visual_evidence_heading?: string;
+  media_singular?: string;
+  media_plural?: string;
+  back_to_start?: string;
+  empty_message?: string;
+};
+
+export type TimelineBackdropMetadata = {
+  src: string;
+  position?: "center" | "top" | "bottom" | "left" | "right";
+};
+
+export type TimelineChapterMetadata = {
+  id: string;
+  label: string;
+  start_milestone_id: string;
+};
+
+export type TimelinePageSize = 10 | 25 | 50 | 100;
+
 export type MetadataByBundle = {
   page: {
     schema_version: 1;
@@ -139,6 +170,51 @@ export type MetadataByBundle = {
     outcome_id: string;
   };
   checklist_outcome: Record<string, never>;
+  timeline: {
+    title: string;
+    project_label?: string;
+    introduction_title?: string;
+    introduction?: string;
+    end_note?: string;
+    scene?: string;
+    marker?: string;
+    desktop_changes?: "flip" | "peek";
+    labels?: TimelineLabelsMetadata;
+    backdrop?: TimelineBackdropMetadata;
+    page_size?: TimelinePageSize;
+    chapters?: TimelineChapterMetadata[];
+    sources: { id: string; label: string }[];
+  };
+  milestone: {
+    title: string;
+    label?: string;
+    start: string;
+    end: string;
+    outcome: string;
+    contribution?: { statement: string; support: string };
+    evidence: {
+      id: string;
+      source_id: string;
+      date: string;
+      summary: string;
+      commit_url?: string;
+      personal_contribution?: boolean;
+    }[];
+    media?: {
+      id: string;
+      src: string;
+      alt: string;
+      title: string;
+      width: number;
+      height: number;
+      caption?: string;
+      device?: "desktop" | "mobile" | "document" | "none";
+      capture_scope?: "stage" | "current" | "representative";
+      dialog_size?: "small" | "default" | "large";
+      provenance?: "approved-original-documentation";
+      evidence_id?: string;
+    }[];
+  };
 };
 export type BundleName = keyof MetadataByBundle;
 type TextBundle = "text" | "reading_header" | "code" | "checklist_option";

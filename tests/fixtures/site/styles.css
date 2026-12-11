@@ -1,1 +1,190 @@
-/* This fixture intentionally uses only shared component styles and tokens. */
+/* Botanical/sage `--map-*` theme recipe and HTML field-track preset styling. */
+:root[data-site="fixture"],
+[data-site="fixture"] {
+  --map-night: #12211b;
+  --map-cream: #f4f7ec;
+  --map-credit: #2e664b;
+  --map-evidence: #3b7f5d;
+  --map-gold: #c9d89c;
+  --map-glass: #eef3e5f0;
+  --map-ink: #1a2d22;
+  --map-rule: #25403238;
+  --map-shadow: #0b1912c8;
+  --map-hud: #edf2e4;
+  --map-hud-ink: #183024;
+  --map-accent: #2c6e49;
+  --map-sky: #dbe6d6;
+  --map-haze: #e7efe2;
+  --map-land: #8aa38e;
+  --map-route: #347a52;
+  --map-gem-idle: #274a38;
+  --map-gem-active: #4c956c;
+  --map-gem-hover: #d8ecc8;
+  --map-gem-edge: #f3f7ed;
+  --map-photo-opacity: 0.42;
+  --map-photo-filter: sepia(0.2) saturate(0.75) brightness(1.12);
+}
+
+:root[data-site="fixture"][data-theme="dark"],
+:root[data-theme="dark"] [data-site="fixture"] {
+  --map-cream: #182720;
+  --map-credit: #86c9a5;
+  --map-evidence: #6ec095;
+  --map-gold: #46684f;
+  --map-glass: #15241df0;
+  --map-ink: #e2ede5;
+  --map-rule: #9fc0ad38;
+  --map-shadow: #040b08d9;
+  --map-hud: var(--map-night);
+  --map-hud-ink: #e7f0e6;
+  --map-accent: #8fd19e;
+  --map-sky: #13241c;
+  --map-haze: #86a392;
+  --map-land: #244032;
+  --map-route: #9fd8ac;
+  --map-gem-idle: #1a3327;
+  --map-gem-active: #74c69d;
+  --map-gem-hover: #d8f3dc;
+  --map-gem-edge: #e9f5ec;
+  --map-photo-opacity: 0.72;
+  --map-photo-filter: brightness(0.65) saturate(0.8);
+}
+
+.field-track-scene {
+  position: relative;
+  display: grid;
+  align-items: center;
+  block-size: 100%;
+  box-sizing: border-box;
+  padding: var(--space-16) var(--space-6) var(--space-14-5);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--map-haze) 35%, transparent),
+    color-mix(in srgb, var(--map-land) 22%, transparent)
+  );
+}
+
+.field-track-scene[data-inspecting]:not([data-stacked]) {
+  padding-inline-end: min(44%, 560px);
+}
+
+.field-track-rail {
+  position: absolute;
+  inset-inline: var(--space-8);
+  inset-block-start: 50%;
+  block-size: var(--space-0-5);
+  transform: translateY(-50%);
+  border-radius: var(--radius-small);
+  background: linear-gradient(
+    90deg,
+    var(--map-land),
+    var(--map-route),
+    var(--map-land)
+  );
+  pointer-events: none;
+}
+
+.field-track-list {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(140px, 1fr);
+  gap: var(--space-4);
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2) 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--map-credit) transparent;
+}
+
+.field-track-stop {
+  min-width: 0;
+  display: flex;
+}
+
+.field-track-waypoint {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-1-5) var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  text-align: start;
+  border: 1px solid var(--map-rule);
+  border-radius: var(--radius-medium);
+  background: var(--map-glass);
+  color: var(--map-ink);
+  box-shadow: 0 var(--space-1) var(--space-4)
+    color-mix(in srgb, var(--map-shadow) 28%, transparent);
+  transition:
+    border-color 160ms ease-out,
+    background-color 160ms ease-out,
+    transform 160ms ease-out;
+}
+
+.field-track-scene[data-reduced-motion] .field-track-waypoint {
+  transition: none;
+}
+
+.field-track-waypoint:hover,
+.field-track-waypoint:focus-visible,
+.field-track-waypoint[data-focused] {
+  border-color: var(--map-accent);
+  background: var(--map-cream);
+}
+
+.field-track-waypoint[data-active] {
+  border-color: var(--map-accent);
+  background: var(--map-cream);
+  box-shadow:
+    0 0 0 1px var(--map-accent),
+    0 var(--space-1-5) var(--space-5)
+      color-mix(in srgb, var(--map-shadow) 36%, transparent);
+}
+
+.field-track-index {
+  font: 600 0.7rem/1 var(--mono, monospace);
+  letter-spacing: 0.08em;
+  color: var(--map-accent);
+}
+
+.field-track-dot {
+  justify-self: end;
+  inline-size: var(--space-2-5);
+  block-size: var(--space-2-5);
+  border-radius: 50%;
+  background: var(--map-gem-idle);
+  border: var(--space-0-5) solid var(--map-gem-edge);
+}
+
+.field-track-waypoint:is(:hover, :focus-visible, [data-focused]) .field-track-dot {
+  background: var(--map-gem-hover);
+}
+
+.field-track-waypoint[data-active] .field-track-dot {
+  background: var(--map-gem-active);
+}
+
+.field-track-label {
+  grid-column: 1 / -1;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+
+.field-track-period {
+  grid-column: 1 / -1;
+  font: 500 0.72rem/1.3 var(--mono, monospace);
+  color: var(--map-credit);
+}
+
+.field-track-scene[data-stacked] {
+  padding: var(--space-16) var(--space-4) var(--space-16);
+}
+
+.field-track-scene[data-stacked] .field-track-list {
+  gap: var(--space-2-5);
+  grid-auto-columns: minmax(132px, 1fr);
+}

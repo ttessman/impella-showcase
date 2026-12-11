@@ -23,6 +23,11 @@ export function buildAssetPaths() {
     if (node.bundle === "media") paths.add(node.metadata.src);
     if (node.bundle === "hero" && node.metadata.background)
       paths.add(node.metadata.background.src);
+    if (node.bundle === "timeline" && node.metadata.backdrop)
+      paths.add(node.metadata.backdrop.src);
+    if (node.bundle === "milestone" && node.metadata.media) {
+      for (const item of node.metadata.media) paths.add(item.src);
+    }
     if (node.bundle === "button" && node.metadata.href.startsWith("/assets/"))
       paths.add(node.metadata.href);
   }

@@ -23,6 +23,8 @@ import { CodeBundle } from "../bundles/CodeBundle/CodeBundle";
 import { SourceReferenceBundle } from "../bundles/PopoverBundle/variants/SourceReferenceBundle";
 import { ChecklistBundle } from "../bundles/ChecklistBundle/ChecklistBundle";
 import { ReferencesAccordionBundle } from "../bundles/AccordionBundle/variants/ReferencesAccordionBundle";
+import { TimelineBundle } from "../bundles/TimelineBundle/TimelineBundle";
+import { MilestoneBundle } from "../bundles/TimelineBundle/MilestoneBundle";
 
 type DataBundle =
   | "checklist_group"
@@ -62,6 +64,8 @@ const bundleRegistry: Registry = {
   source_reference: SourceReferenceBundle,
   checklist: ChecklistBundle,
   references_accordion: ReferencesAccordionBundle,
+  timeline: TimelineBundle,
+  milestone: MilestoneBundle,
 };
 /** Registered components share one recursive envelope; external JSON is validated before dispatch. */
 export function BundleRender({ block }: { block: CmsNode }) {

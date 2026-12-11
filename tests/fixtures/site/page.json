@@ -133,6 +133,74 @@
               "bundle": "text_block",
               "metadata": {},
               "content": "No specialized content studio is required."
+            },
+            {
+              "id": "notes-timeline",
+              "bundle": "timeline",
+              "metadata": {
+                "title": "Field notes history",
+                "project_label": "Field Notes",
+                "introduction_title": "See how the fixture took shape",
+                "introduction": "A synthetic two-stop history rendered with a site-registered scene and marker.",
+                "scene": "field-track",
+                "marker": "beacon",
+                "backdrop": {
+                  "src": "/assets/shared/demo/field-notes.svg",
+                  "position": "bottom"
+                },
+                "labels": {
+                  "section_label": "Field log",
+                  "return_label": "Return to field log",
+                  "explore_cta": "Open field log"
+                },
+                "sources": [
+                  { "id": "journal", "label": "Field journal" },
+                  { "id": "index", "label": "Archive index" }
+                ]
+              },
+              "content": [
+                {
+                  "id": "notes-stop-draft",
+                  "bundle": "milestone",
+                  "metadata": {
+                    "label": "First draft",
+                    "title": "Draft the field notes schema",
+                    "start": "2024-01",
+                    "end": "2024-02",
+                    "outcome": "Synthetic entries rendered through the shared document tree.",
+                    "evidence": [
+                      {
+                        "id": "notes-ev-schema",
+                        "source_id": "journal",
+                        "date": "2024-01-18",
+                        "summary": "Define ordered reading blocks for notes.",
+                        "personal_contribution": true
+                      }
+                    ]
+                  },
+                  "content": []
+                },
+                {
+                  "id": "notes-stop-index",
+                  "bundle": "milestone",
+                  "metadata": {
+                    "label": "Shared index",
+                    "title": "Connect entries to the archive index",
+                    "start": "2024-03",
+                    "end": "2024-04",
+                    "outcome": "Readers moved between indexed notes and timeline checkpoints.",
+                    "evidence": [
+                      {
+                        "id": "notes-ev-index",
+                        "source_id": "index",
+                        "date": "2024-03-22",
+                        "summary": "Link indexed topics to field notes."
+                      }
+                    ]
+                  },
+                  "content": []
+                }
+              ]
             }
           ]
         }

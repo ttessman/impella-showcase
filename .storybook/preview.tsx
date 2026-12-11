@@ -30,6 +30,7 @@ const preview: Preview = {
           theme={context.globals.theme}
           site={site?.id ?? "shared"}
           bundles={site?.bundles}
+          timelinePresets={site?.timelinePresets}
           mobileEdgeToEdge={context.parameters.mobileEdgeToEdge === true}
         >
           <Story />

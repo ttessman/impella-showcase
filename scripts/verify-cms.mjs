@@ -35,12 +35,11 @@ try {
       "utf8",
     ),
   );
-  const fixture = JSON.parse(
-    await readFile(
-      new URL("../tests/fixtures/site/page.json", import.meta.url),
-      "utf8",
-    ),
+  const { default: fixtureSite } = await server.ssrLoadModule(
+    "/tests/fixtures/site/site.config.ts",
   );
+  const fixture = fixtureSite.page;
+  const fixturePresets = fixtureSite.timelinePresets;
   const index = indexDocument(parseDocument(original));
   assert.equal(index.sections.length, 11);
   assert.equal(
@@ -61,6 +60,10 @@ try {
       assert.equal(node.metadata.schema_version, undefined);
     if (node.bundle === "media")
       assets.push(access(`${root}public${node.metadata.src}`));
+    if (node.bundle === "milestone" && node.metadata.media) {
+      for (const asset of node.metadata.media)
+        assets.push(access(`${root}public${asset.src}`));
+    }
   });
   await Promise.all(assets);
   const imageActions = [...index.nodes.values()].filter(
@@ -86,7 +89,7 @@ try {
     const example = clone(fixture);
     example.content[1].content[0].content[1].content[0].metadata.variant =
       variant;
-    const cmsHtml = renderDocument(example);
+    const cmsHtml = renderDocument(example, fixturePresets);
     const cardHtml = cmsHtml.match(
       /<article[^>]*id="notes-card"[^>]*>[\s\S]*?<\/article>/,
     )?.[0];
@@ -107,7 +110,7 @@ try {
   assert.ok(!renderDocument(libraryDoc).includes("Browse components"));
   delete libraryDoc.metadata.component_library;
   assert.ok(!renderDocument(libraryDoc).includes("component-library-link"));
-  const html = renderDocument(fixture);
+  const html = renderDocument(fixture, fixturePresets);
   for (const bundle of [
     "page",
     "group",
@@ -188,8 +191,10 @@ try {
     },
   };
   heroDoc.content[1].content.unshift(hero);
-  const heroIndex = indexDocument(parseDocument(heroDoc));
-  const heroHtml = renderDocument(heroDoc);
+  const heroIndex = indexDocument(
+    parseDocument(heroDoc, { timelinePresets: fixturePresets }),
+  );
+  const heroHtml = renderDocument(heroDoc, fixturePresets);
   assert.ok(heroHtml.includes("A <em>reusable</em> hero"));
   assert.ok(heroHtml.includes('aria-label="Project tags"'));
   assert.ok(heroHtml.includes("<li>React</li>"));
@@ -229,7 +234,10 @@ try {
     src: "/assets/sites/impella/production/apple-home.webp",
     position: "top",
   };
-  const backgroundHtml = renderDocument(parseDocument(backgroundDoc));
+  const backgroundHtml = renderDocument(
+    parseDocument(backgroundDoc, { timelinePresets: fixturePresets }),
+    fixturePresets,
+  );
   assert.ok(backgroundHtml.includes("hero-variant-background"));
   assert.ok(backgroundHtml.includes("--hero-background:"));
   assert.ok(!backgroundHtml.includes('class="hero-aside"'));
@@ -237,9 +245,10 @@ try {
   for (const width of ["narrow", "default", "wide"]) {
     backgroundHero.metadata.content_width = width;
     assert.ok(
-      renderDocument(parseDocument(backgroundDoc)).includes(
-        `hero-content-${width}`,
-      ),
+      renderDocument(
+        parseDocument(backgroundDoc, { timelinePresets: fixturePresets }),
+        fixturePresets,
+      ).includes(`hero-content-${width}`),
     );
   }
   const heroInvalid = [
@@ -299,13 +308,15 @@ try {
   for (const mutate of heroInvalid) {
     const doc = clone(heroDoc);
     mutate(doc.content[1].content[0]);
-    assert.throws(() => parseDocument(doc));
+    assert.throws(() => parseDocument(doc, { timelinePresets: fixturePresets }));
   }
   const renamed = clone(fixture);
   renamed.content[1].content.reverse();
   renamed.content[1].content[0].content[0].content[0].content =
     "A newly authored heading";
-  const reordered = indexDocument(parseDocument(renamed));
+  const reordered = indexDocument(
+    parseDocument(renamed, { timelinePresets: fixturePresets }),
+  );
   assert.equal(reordered.sections[0].number, "01");
   assert.equal(reordered.sections[0].id, "second-section");
   assert.equal(reordered.sections[0].title, "A newly authored heading");
@@ -382,7 +393,7 @@ try {
   for (const mutate of invalid) {
     const bad = clone(fixture);
     mutate(bad);
-    assert.throws(() => parseDocument(bad));
+    assert.throws(() => parseDocument(bad, { timelinePresets: fixturePresets }));
   }
   const checklist = [...index.nodes.values()].find(
     (node) => node.bundle === "checklist",
@@ -452,8 +463,397 @@ try {
     mutate(bad);
     assert.throws(() => parseDocument(bad));
   }
+
+  // Timeline CMS contracts: defaults, independent preset overrides, invalid input, markers and text companion.
+  const timelineDoc = clone(fixture);
+  const timelineNode = {
+    id: "fixture-timeline",
+    bundle: "timeline",
+    metadata: {
+      title: "Fixture timeline",
+      project_label: "Field Notes",
+      introduction_title: "How the field notes evolved",
+      introduction: "Two milestones from two fictional repositories.",
+      end_note: "End of fictional history.",
+      sources: [
+        { id: "reader", label: "Journal reader" },
+        { id: "catalog", label: "Catalog service" },
+      ],
+    },
+    content: [
+      {
+        id: "fixture-stop-1",
+        bundle: "milestone",
+        metadata: {
+          title: "Launch reading view",
+          label: "Reading",
+          start: "2024-01",
+          end: "2024-02",
+          outcome: "Readers opened articles directly from the index.",
+          contribution: {
+            statement: "I built the reading layout.",
+            support: "Fictional contributor attestation.",
+          },
+          evidence: [
+            {
+              id: "fixture-ev-1",
+              source_id: "reader",
+              date: "2024-02-05",
+              summary: "Connect index entries to articles.",
+              commit_url: "https://example.com/commits/abc123",
+              personal_contribution: true,
+            },
+            {
+              id: "fixture-ev-2",
+              source_id: "catalog",
+              date: "2024-02-12",
+              summary: "Index article titles for lookup.",
+            },
+          ],
+        },
+        content: [],
+      },
+      {
+        id: "fixture-stop-2",
+        bundle: "milestone",
+        metadata: {
+          title: "Save bookmarks",
+          start: "2024-03",
+          end: "2024-03",
+          outcome: "Readers returned to saved notes.",
+          evidence: [],
+        },
+        content: [],
+      },
+    ],
+  };
+  timelineDoc.content[1].content[1].content.push(timelineNode);
+  const timelineIndex = indexDocument(
+    parseDocument(timelineDoc, { timelinePresets: fixturePresets }),
+  );
+  const timelineHtml = renderDocument(timelineDoc, fixturePresets);
+  assert.ok(timelineHtml.includes('data-bundle-name="timeline"'));
+  assert.ok(timelineHtml.includes('data-bundle-name="milestone"'));
+  assert.ok(timelineHtml.includes("Launch reading view"));
+  assert.ok(timelineHtml.includes("End of fictional history."));
+  const timelineText = documentText(timelineIndex);
+  for (const snippet of [
+    "Fixture timeline",
+    "How the field notes evolved",
+    "Launch reading view (Jan 2024 – Feb 2024)",
+    "Readers opened articles directly from the index.",
+    "I built the reading layout.",
+    "Connect index entries to articles.",
+    "Index article titles for lookup.",
+    "End of fictional history.",
+  ])
+    assert.ok(timelineText.includes(snippet), `documentText missing: ${snippet}`);
+  assert.ok(
+    publicLinks(timelineIndex).includes("https://example.com/commits/abc123"),
+  );
+  // Explicit defaults and independent preset overrides (including scrubber, html/3d kinds, labels, backdrop, page_size, and chapters).
+  const customPresets = {
+    scenes: {
+      ...fixturePresets.scenes,
+      terrace: { kind: "3d", component: () => null },
+      ribbon: { kind: "html", component: () => null },
+    },
+    markers: { ...fixturePresets.markers, pin: () => null },
+  };
+  for (const [scene, marker] of [
+    [undefined, undefined],
+    ["ridge", undefined],
+    ["scrubber", undefined],
+    [undefined, "diamond"],
+    ["ridge", "diamond"],
+    ["scrubber", "diamond"],
+    ["terrace", undefined],
+    ["ribbon", "pin"],
+    [undefined, "pin"],
+    ["terrace", "pin"],
+  ]) {
+    const candidate = clone(timelineDoc);
+    const t = candidate.content[1].content[1].content.at(-1);
+    if (scene) t.metadata.scene = scene;
+    if (marker) t.metadata.marker = marker;
+    const parsed = parseDocument(candidate, { timelinePresets: customPresets });
+    assert.ok(parsed);
+  }
+  // Labels, backdrop, page_size, and chapters pass validation and labels appear in documentText.
+  for (const pageSize of [10, 25, 50, 100]) {
+    const extended = clone(timelineDoc);
+    const t = extended.content[1].content[1].content.at(-1);
+    t.metadata.scene = "scrubber";
+    t.metadata.page_size = pageSize;
+    t.metadata.backdrop = {
+      src: "/assets/shared/demo/field-notes.svg",
+      position: "bottom",
+    };
+    t.metadata.labels = {
+      section_label: "Build log",
+      return_label: "Return to build log",
+      intro_title: "Follow the build",
+      intro_prompt: "Select a milestone to inspect.",
+      explore_cta: "Start exploring",
+      contribution_heading: "Personal scope",
+      change_singular: "commit",
+      change_plural: "commits",
+      personal_change_singular: "Authored commit",
+      personal_change_plural: "Authored commits",
+      back_to_start: "Restart log",
+      empty_message: "Nothing recorded.",
+    };
+    t.metadata.chapters = [
+      { id: "phase-one", label: "Phase 1", start_milestone_id: "fixture-stop-1" },
+      { id: "phase-two", label: "Phase 2", start_milestone_id: "fixture-stop-2" },
+    ];
+    t.content[0].metadata.media = [
+      {
+        id: "fixture-media-1",
+        src: "/assets/shared/demo/field-notes.svg",
+        alt: "Fictional reading screen capture",
+        title: "Reading screen",
+        width: 800,
+        height: 500,
+        caption: "Representative reading screen capture.",
+        device: "desktop",
+        capture_scope: "representative",
+        dialog_size: "large",
+        evidence_id: "fixture-ev-1",
+      },
+    ];
+    const parsed = parseDocument(extended, { timelinePresets: customPresets });
+    const extendedText = documentText(indexDocument(parsed));
+    assert.ok(extendedText.includes("Personal scope: I built the reading layout."));
+    assert.ok(extendedText.includes("Authored commit"));
+    assert.ok(extendedText.includes("Reading screen — Representative reading screen capture."));
+  }
+  const timelineInvalid = [
+    (t) => (t.metadata.unknown_key = true),
+    (t) => (t.metadata.scene = "unknown-scene"),
+    (t) => (t.metadata.marker = "unknown-marker"),
+    (t) => (t.metadata.desktop_changes = "drawer"),
+    (t) => (t.metadata.title = "   "),
+    (t) => (t.metadata.labels = { unknown_label: "Nope" }),
+    (t) => (t.metadata.labels = { section_label: "   " }),
+    (t) => (t.metadata.backdrop = { src: "javascript:alert(1)" }),
+    (t) => (t.metadata.backdrop = { src: "/assets/../private.png" }),
+    (t) =>
+      (t.metadata.backdrop = {
+        src: "/assets/sites/impella/documentation/article_diagram_screenshot.png",
+      }),
+    (t) =>
+      (t.metadata.backdrop = {
+        src: "/assets/shared/demo/field-notes.svg",
+        position: "diagonal",
+      }),
+    (t) => (t.metadata.page_size = 15),
+    (t) =>
+      (t.metadata.chapters = [
+        { id: "ch-1", label: "Phase 1", start_milestone_id: "missing-stop" },
+      ]),
+    (t) =>
+      (t.metadata.chapters = [
+        { id: "dup", label: "One", start_milestone_id: "fixture-stop-1" },
+        { id: "dup", label: "Two", start_milestone_id: "fixture-stop-2" },
+      ]),
+    (t) =>
+      (t.metadata.chapters = [
+        { id: "ch-1", label: "One", start_milestone_id: "fixture-stop-1" },
+        { id: "ch-2", label: "Two", start_milestone_id: "fixture-stop-1" },
+      ]),
+    (t) =>
+      (t.metadata.chapters = [
+        { id: "ch-1", label: "Two", start_milestone_id: "fixture-stop-2" },
+        { id: "ch-2", label: "One", start_milestone_id: "fixture-stop-1" },
+      ]),
+    (t) =>
+      (t.metadata.chapters = [
+        {
+          id: "ch-1",
+          label: "One",
+          start_milestone_id: "fixture-stop-1",
+          extra: true,
+        },
+      ]),
+    (t) => t.metadata.sources.push({ id: "reader", label: "Duplicate" }),
+    (t) => (t.metadata.sources[0].extra = "bad"),
+    (t) => (t.content[0].metadata.start = "2024-13"),
+    (t) => (t.content[0].metadata.start = "2024-05"), // end 2024-02 precedes start
+    (t) => (t.content[0].metadata.evidence[0].date = "2024-02-30"),
+    (t) => (t.content[0].metadata.evidence[0].source_id = "missing-source"),
+    (t) => (t.content[0].metadata.evidence[0].commit_url = "javascript:alert(1)"),
+    (t) => (t.content[0].metadata.evidence[0].extra = true),
+    (t) =>
+      t.content[1].metadata.evidence.push({
+        id: "fixture-ev-1",
+        source_id: "reader",
+        date: "2024-03-01",
+        summary: "Duplicate evidence ID across milestones.",
+      }),
+    (t) =>
+      (t.content[0].metadata.media = [
+        {
+          id: "bad-media-path",
+          src: "/assets/../secret.png",
+          alt: "Secret",
+          title: "Secret",
+          width: 100,
+          height: 100,
+        },
+      ]),
+    (t) =>
+      (t.content[0].metadata.media = [
+        {
+          id: "unapproved-doc",
+          src: "/assets/sites/impella/documentation/internal.png",
+          alt: "Doc",
+          title: "Doc",
+          width: 100,
+          height: 100,
+        },
+      ]),
+    (t) =>
+      (t.content[0].metadata.media = [
+        {
+          id: "empty-alt",
+          src: "/assets/shared/demo/field-notes.svg",
+          alt: "   ",
+          title: "Valid title",
+          width: 100,
+          height: 100,
+        },
+      ]),
+    (t) =>
+      (t.content[0].metadata.media = [
+        {
+          id: "empty-title",
+          src: "/assets/shared/demo/field-notes.svg",
+          alt: "Valid alt",
+          title: "   ",
+          width: 100,
+          height: 100,
+        },
+      ]),
+    (t) =>
+      (t.content[0].metadata.media = [
+        {
+          id: "bad-device",
+          src: "/assets/shared/demo/field-notes.svg",
+          alt: "Valid alt",
+          title: "Valid title",
+          width: 100,
+          height: 100,
+          device: "watch",
+        },
+      ]),
+    (t) =>
+      (t.content[0].metadata.media = [
+        {
+          id: "bad-scope",
+          src: "/assets/shared/demo/field-notes.svg",
+          alt: "Valid alt",
+          title: "Valid title",
+          width: 100,
+          height: 100,
+          capture_scope: "guessed",
+        },
+      ]),
+    (t) => {
+      t.content[0].metadata.media = [
+        {
+          id: "dup-media-id",
+          src: "/assets/shared/demo/field-notes.svg",
+          alt: "First",
+          title: "First",
+          width: 100,
+          height: 100,
+        },
+      ];
+      t.content[1].metadata.media = [
+        {
+          id: "dup-media-id",
+          src: "/assets/shared/demo/field-notes.svg",
+          alt: "Second",
+          title: "Second",
+          width: 100,
+          height: 100,
+        },
+      ];
+    },
+    (t) =>
+      (t.content[0].metadata.media = [
+        {
+          id: "bad-evidence-ref",
+          src: "/assets/shared/demo/field-notes.svg",
+          alt: "Valid alt",
+          title: "Valid title",
+          width: 100,
+          height: 100,
+          evidence_id: "missing-evidence",
+        },
+      ]),
+    (t) =>
+      t.content.push({
+        id: "bad-child",
+        bundle: "text_block",
+        metadata: {},
+        content: "Not a milestone",
+      }),
+    (t) =>
+      t.content[0].content.push({
+        id: "nested-in-milestone",
+        bundle: "text_block",
+        metadata: {},
+        content: "Unsupported nesting",
+      }),
+  ];
+  for (const mutate of timelineInvalid) {
+    const bad = clone(timelineDoc);
+    mutate(bad.content[1].content[1].content.at(-1));
+    assert.throws(() => parseDocument(bad, { timelinePresets: customPresets }));
+  }
+  // parseSiteDocument rejects scrubber override and cross-site backdrop paths.
+  const { parseSiteDocument } = await server.ssrLoadModule("/src/utils/site.ts");
+  assert.throws(
+    () =>
+      parseSiteDocument({
+        ...fixtureSite,
+        timelinePresets: {
+          ...fixturePresets,
+          scenes: { ...fixturePresets.scenes, scrubber: () => null },
+        },
+      }),
+    /cannot replace shared scene scrubber/,
+  );
+  const crossSiteBackdrop = clone(timelineDoc);
+  crossSiteBackdrop.content[1].content[1].content.at(-1).metadata.backdrop = {
+    src: "/assets/sites/impella/production/home.png",
+  };
+  assert.throws(
+    () =>
+      parseSiteDocument({
+        ...fixtureSite,
+        page: crossSiteBackdrop,
+      }),
+    /belongs to another site/,
+  );
+  // Unregistered preset rejected without customPresets, and orphan milestone rejected.
+  const unregistered = clone(timelineDoc);
+  unregistered.content[1].content[1].content.at(-1).metadata.scene = "terrace";
+  assert.throws(() =>
+    parseDocument(unregistered, { timelinePresets: fixturePresets }),
+  );
+  const orphanMilestone = clone(fixture);
+  orphanMilestone.content[1].content[1].content.push(
+    clone(timelineNode.content[0]),
+  );
+  assert.throws(() =>
+    parseDocument(orphanMilestone, { timelinePresets: fixturePresets }),
+  );
+
   console.log(
-    `CMS verified: ${count} nodes, 11 sections, bundled assets, second document rendered, React/CMS card parity (3 variants), derived navigation, ${invalid.length + heroInvalid.length + 3} invalid-document cases, hero authored areas/Markdown/tags, 16 checklist combinations.`,
+    `CMS verified: ${count} nodes, 11 sections, bundled assets, second document rendered, React/CMS card parity (3 variants), derived navigation, ${invalid.length + heroInvalid.length + timelineInvalid.length + 7} invalid-document cases, hero authored areas/Markdown/tags, timeline presets/markers/labels/backdrop/chapters/text, 16 checklist combinations.`,
   );
 } finally {
   await server.close();

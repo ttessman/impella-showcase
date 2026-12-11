@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { DocumentContext } from "../../src/hooks/useDocument";
+import { useTimelinePresets } from "../../src/hooks/useTimelinePresets";
 import { BundleRender } from "../../src/components/CMS/renderers/BundleRender";
 import { ContentViewRender } from "../../src/components/CMS/renderers/ContentViewRender";
 import { DocumentRender } from "../../src/components/CMS/renderers/DocumentRender";
@@ -38,12 +39,13 @@ export function CmsExample({
   host?: PageDocument;
   renderer?: string;
 }) {
+  const timelinePresets = useTimelinePresets();
   const [draft, setDraft] = useState(JSON.stringify(node, null, 2));
   const [applied, setApplied] = useState(node);
   const [error, setError] = useState("");
   let page = host;
   try {
-    page = parseDocument(replace(host, node.id, applied));
+    page = parseDocument(replace(host, node.id, applied), { timelinePresets });
   } catch {
     /* Apply reports invalid input. */
   }
@@ -55,7 +57,7 @@ export function CmsExample({
       // The identity remains stable so references in the host document can resolve.
       if (!next || typeof next !== "object" || (next as CmsNode).id !== node.id)
         throw Error("Keep the example ID unchanged.");
-      parseDocument(replace(host, node.id, next));
+      parseDocument(replace(host, node.id, next), { timelinePresets });
       setApplied(next as CmsNode);
       setError("");
     } catch (e) {
