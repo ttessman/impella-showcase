@@ -7,7 +7,7 @@
 .case-section {
   padding: var(--space-22) 0;
   border-bottom: 1px solid var(--line);
-  scroll-margin-top: 25px;
+  scroll-margin-top: calc(var(--reading-header-offset, 96px) + 25px);
 }
 
 .section-heading {

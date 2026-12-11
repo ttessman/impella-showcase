@@ -96,6 +96,7 @@ export function StudioWorkspace({ layout: controller, slots }: Props) {
       aria-controls="compose-panel"
       title={mobile ? undefined : "Collapse Compose"}
       tooltip={mobile ? "Close Compose" : "Collapse Compose"}
+      onEscape={mobile ? onCloseCompose : undefined}
       onClick={mobile ? onCloseCompose : toggleCompose}
     >
       <Icon type={mobile ? "close" : "collapse"} />

@@ -4,7 +4,13 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: var(--reading-header-offset, 96px);
+}
+
+:where(
+    [id],
+    main :is(a, button, input, select, textarea, summary, [tabindex])
+  ):not(.site-header-shell, .site-header-shell *) {
+  scroll-margin-top: var(--reading-header-offset, 96px);
 }
 
 body {

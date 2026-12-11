@@ -16,3 +16,6 @@ playwright-report/
 storybook-static/
 
 .storybook-public/
+
+# Local agent error/test-run traces
+.runs/

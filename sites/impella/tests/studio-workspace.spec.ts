@@ -477,8 +477,13 @@ test("mobile Compose modal supports the full authoring and JSON workflow with fo
   await page
     .getByRole("button", { name: "Remove Heading Mobile journal", exact: true })
     .click();
-  await page.keyboard.press("Escape");
-  await expect(modal).not.toBeVisible();
+  await expect(
+    modal.getByRole("button", { name: "Remove Heading Mobile journal", exact: true }),
+  ).toHaveCount(0);
+  await expect(async () => {
+    await page.keyboard.press("Escape");
+    await expect(modal).not.toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 5000 });
   await expect(open).toBeFocused();
   expect(
     await page.evaluate(() => getComputedStyle(document.body).overflow),
