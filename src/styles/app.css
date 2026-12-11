@@ -21,3 +21,17 @@ main {
   margin-top: 0;
   font-size: 12px;
 }
+
+.case-section .timeline-reader {
+  margin-block-start: var(--space-12);
+}
+
+@media (width < 680px) {
+  .case-section .timeline-reader {
+    margin-inline: calc(-1 * var(--space-6));
+  }
+
+  .case-section .timeline-stage {
+    border-inline: 0;
+  }
+}

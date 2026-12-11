@@ -39,6 +39,25 @@
 .timeline-help-button:not(.timeline-menu-button)[aria-expanded="true"] {
   color: var(--map-accent);
 }
+@media (hover: hover) {
+  :root:not([data-theme="dark"]) .timeline-heading .timeline-help-button:hover {
+    background: var(--map-hud-ink);
+    color: var(--map-hud);
+    border-color: transparent;
+  }
+  :root[data-theme="dark"] .timeline-heading .timeline-help-button:hover {
+    background: color-mix(in srgb, var(--map-gold) 30%, transparent);
+    border-color: transparent;
+  }
+}
+:root:not([data-theme="dark"]) .timeline-heading .timeline-help-button:active {
+  background: var(--map-accent);
+  color: var(--map-cream);
+}
+:root[data-theme="dark"] .timeline-heading .timeline-help-button:active {
+  background: var(--map-gold);
+  color: var(--map-ink);
+}
 .timeline-help-popup {
   z-index: 70;
   max-width: calc(100vw - var(--space-6));
@@ -57,8 +76,8 @@
   gap: var(--space-1);
 }
 .timeline-heading .timeline-menu-button {
-  width: var(--space-10);
-  height: var(--space-10);
+  width: var(--space-7);
+  height: var(--space-7);
 }
 .timeline-controls-title {
   margin: 0;

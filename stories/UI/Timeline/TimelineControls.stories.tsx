@@ -13,3 +13,6 @@ const meta = {
 
 export default meta;
 export const Default: StoryObj<typeof meta> = {};
+export const NonThreeD: StoryObj<typeof meta> = {
+  args: { ...journalTimeline, scene: "scrubber" },
+};

@@ -20,7 +20,12 @@ const projects: Project[] = sites.flatMap((site, siteIndex) =>
     testMatch: [
       "tests/shared/site.spec.ts",
       `sites/${site.id}/tests/**/*.spec.ts`,
-      ...(siteIndex === 0 ? ["tests/shared/storybook.spec.ts"] : []),
+      ...(siteIndex === 0
+        ? [
+            "tests/shared/storybook.spec.ts",
+            "tests/shared/timeline-windowing.spec.ts",
+          ]
+        : []),
     ],
     metadata: { siteId: site.id, basePath: site.basePath },
     use: { ...size.use, baseURL: `http://127.0.0.1:4173${site.basePath}` },

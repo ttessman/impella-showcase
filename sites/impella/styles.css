@@ -158,7 +158,10 @@
   margin-bottom: var(--space-3-5);
 }
 
-:where(:root[data-site="impella"]) .dialog-header-actions .icon-button {
+:where(:root[data-site="impella"])
+  .dialog-surface:not(.timeline-dialog)
+  .dialog-header-actions
+  .icon-button {
   padding: 0;
   width: 36px;
   height: 36px;

@@ -16,6 +16,7 @@
   inset: var(--space-3) var(--space-3) auto auto;
 }
 .timeline-forward {
+  --timeline-action-size: var(--space-9);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
@@ -32,25 +33,47 @@
   align-items: center;
   font-size: 0.83rem;
   text-decoration: none;
-  min-height: 29px;
+  min-height: var(--timeline-action-size);
   line-height: 1.2;
+}
+.timeline-forward .button-primary {
+  border: 1px solid var(--map-ink);
+  border-radius: 99px;
+  background: var(--map-ink);
+  color: var(--map-cream);
+  gap: var(--space-2);
+  block-size: var(--timeline-action-size);
+  padding: 0 var(--space-3-5);
+  font-weight: 500;
 }
 .timeline-forward .button-secondary {
   border: 1px solid var(--map-rule);
   border-radius: 99px;
   background: var(--timeline-action-surface, transparent);
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
+  block-size: var(--timeline-action-size);
+  padding: 0 var(--space-3-5);
+}
+.timeline-forward .button-text {
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  gap: var(--space-1-5);
+  block-size: var(--timeline-action-size);
+  padding: 0 var(--space-2-5);
+  font-weight: 500;
+  text-decoration: none;
 }
 .timeline-advance-group {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
-.timeline-forward .timeline-show-changes {
+.timeline-forward .timeline-show-changes,
+.timeline-forward .timeline-media-trigger {
   flex: none;
-  inline-size: var(--space-9);
-  block-size: var(--space-9);
+  inline-size: var(--timeline-action-size);
+  block-size: var(--timeline-action-size);
   padding: 0;
 }
 .timeline-inspector time,
@@ -128,16 +151,28 @@
   margin-inline-end: auto;
 }
 @media (hover: hover) {
-  :is(.timeline-stage, .timeline-dialog, .timeline-changes-popover) :is(.timeline-forward button, .timeline-dismiss):hover {
+  :is(.timeline-stage, .timeline-dialog, .timeline-changes-popover)
+    :is(.timeline-forward button:not(.button-primary), .timeline-dismiss):hover {
     background: color-mix(
       in srgb,
       var(--map-gold) 30%,
       var(--timeline-action-surface, transparent)
     );
   }
+  .timeline-stage .timeline-forward .button-primary:hover {
+    background: color-mix(in srgb, var(--map-ink) 80%, var(--map-credit));
+    border-color: color-mix(in srgb, var(--map-ink) 80%, var(--map-credit));
+    color: var(--map-cream);
+  }
 }
-:is(.timeline-stage, .timeline-dialog, .timeline-changes-popover) :is(.timeline-forward button, .timeline-dismiss):active {
+:is(.timeline-stage, .timeline-dialog, .timeline-changes-popover)
+  :is(.timeline-forward button:not(.button-primary), .timeline-dismiss):active {
   background: var(--map-gold);
+}
+.timeline-stage .timeline-forward .button-primary:active {
+  background: var(--map-night);
+  border-color: var(--map-night);
+  color: var(--map-cream);
 }
 
 .timeline-detail-content {

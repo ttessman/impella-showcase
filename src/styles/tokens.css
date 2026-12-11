@@ -152,33 +152,78 @@
   --grid-line: #b4d6f508;
 }
 
+/*
+ * Timeline map & inspector palette (`--map-*`).
+ *
+ * Surface and parchment tokens (`--map-night` through `--map-shadow`) style the
+ * floating inspector/welcome cards, scrubber bar, evidence highlights, and borders.
+ *
+ * Site override recipe (in `sites/<id>/styles.css`):
+ *
+ *   :root[data-site="<id>"] {
+ *     --map-night: #12211b;
+ *     --map-cream: #f4f7ec;
+ *     --map-credit: #2e664b;
+ *     --map-evidence: #3b7f5d;
+ *     --map-gold: #c9d89c;
+ *     --map-glass: #eef3e5f0;
+ *     --map-ink: #1a2d22;
+ *     --map-rule: #25403238;
+ *     --map-shadow: #0b1912c8;
+ *     --map-hud: #edf2e4;
+ *     --map-hud-ink: #183024;
+ *     --map-accent: #2c6e49;
+ *     --map-sky: #dbe6d6;
+ *     --map-haze: #e7efe2;
+ *     --map-land: #8aa38e;
+ *     --map-route: #347a52;
+ *     --map-gem-idle: #274a38;
+ *     --map-gem-active: #4c956c;
+ *     --map-gem-hover: #d8ecc8;
+ *     --map-gem-edge: #f3f7ed;
+ *     --map-photo-opacity: 0.42;
+ *     --map-photo-filter: sepia(0.2) saturate(0.75) brightness(1.12);
+ *   }
+ *
+ *   :root[data-site="<id>"][data-theme="dark"] {
+ *     --map-hud: var(--map-night);
+ *     --map-hud-ink: #e7f0e6;
+ *     --map-accent: #8fd19e;
+ *     --map-sky: #13241c;
+ *     ...
+ *   }
+ */
 :root {
-  --map-night: #091823;
-  --map-cream: #fff3dc;
-  --map-credit: #17665e;
-  --map-evidence: #368f89;
-  --map-gold: #f4cd88;
-  --map-glass: #f6efe2ef;
-  --map-ink: #192d38;
-  --map-rule: #39434938;
-  --map-shadow: #06131dcc;
+  --map-night: #091823; /* Dark HUD surface base */
+  --map-cream: #fff3dc; /* Warm panel parchment and dark-mode HUD ink */
+  --map-credit: #17665e; /* Personal contribution accent and scrollbar thumb */
+  --map-evidence: #368f89; /* Personal evidence tick and highlight tint */
+  --map-gold: #f4cd88; /* Subtle panel gradient warmth and button hover tint */
+  --map-glass: #f6efe2ef; /* Translucent floating card surface */
+  --map-ink: #192d38; /* Primary text color inside inspector/welcome panels */
+  --map-rule: #39434938; /* Hairline dividers and secondary pill borders */
+  --map-shadow: #06131dcc; /* Elevation shadow behind floating surfaces */
 }
 
-/* Map surfaces and scene materials use the same daylight and night palettes. */
+/*
+ * Map surfaces and scene materials use the same daylight and night palettes.
+ * Scene tokens (`--map-hud` through `--map-photo-filter`) drive the timeline stage,
+ * scrubber, HTML/3D waypoints, terrain/route colors, and backdrop treatment.
+ */
 :root {
-  --map-hud: #f4f3e9;
-  --map-hud-ink: #16354a;
-  --map-accent: #934318;
-  --map-sky: #c6dce5;
-  --map-haze: #d7e3e4;
-  --map-land: #8da8aa;
-  --map-route: #98461e;
-  --map-gem-idle: #12394c;
-  --map-gem-active: #e87822;
-  --map-gem-hover: #ffe2a1;
-  --map-gem-edge: #e3f2ed;
-  --map-photo-opacity: 0.37;
-  --map-photo-filter: grayscale(0.65) brightness(1.65);
+  --map-hud: #f4f3e9; /* Scrubber and bottom HUD surface */
+  --map-hud-ink: #16354a; /* Stage title, scrubber labels, and resting ticks */
+  --map-accent: #934318; /* Active waypoint, overview return link, and eyebrow */
+  --map-sky: #c6dce5; /* Stage backdrop and horizon sky base */
+  --map-haze: #d7e3e4; /* Atmospheric horizon mist in 3D scenes */
+  --map-land: #8da8aa; /* Terrain / track surface fill */
+  --map-route: #98461e; /* Connecting trail / route line between stops */
+  --map-gem-idle: #12394c; /* Resting milestone marker fill */
+  --map-gem-active: #e87822; /* Selected milestone marker fill */
+  --map-gem-hover: #ffe2a1; /* Hovered or focused milestone marker fill */
+  --map-gem-edge: #e3f2ed; /* Marker rim / outline highlight */
+  --map-photo-opacity: 0.37; /* Backdrop image opacity */
+  --map-photo-filter: grayscale(0.65) brightness(1.65); /* Backdrop image filter */
 }
 :root[data-theme="dark"] {
   --map-hud: var(--map-night);

@@ -12,6 +12,19 @@
   border-color: var(--map-rule);
 }
 
+.dialog-surface.timeline-dialog .dialog-header-actions .timeline-dismiss {
+  width: 28px;
+  height: 28px;
+  flex-basis: 28px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+}
+
+.dialog-surface.timeline-dialog .dialog-header-actions .timeline-dismiss:not(:hover):not(:active) {
+  background: transparent;
+}
+
 .timeline-dialog .dialog-heading h3 {
   font:
     400 1.4rem/1.15 Georgia,

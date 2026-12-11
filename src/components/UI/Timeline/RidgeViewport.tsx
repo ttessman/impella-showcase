@@ -1,4 +1,5 @@
 import { Canvas } from "@react-three/fiber";
+import { useLayoutEffect, useRef } from "react";
 import type { ComponentType } from "react";
 import { RidgeScene } from "./RidgeScene";
 import { DiamondMarker } from "./DiamondMarker";
@@ -15,6 +16,23 @@ export function RidgeViewport({
   onReady: () => void;
   onFailure: () => void;
 }) {
+  const mountedRef = useRef(true);
+  const onFailureRef = useRef(onFailure);
+  const cleanupRef = useRef<(() => void) | undefined>(undefined);
+
+  useLayoutEffect(() => {
+    onFailureRef.current = onFailure;
+  }, [onFailure]);
+
+  useLayoutEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      cleanupRef.current?.();
+      cleanupRef.current = undefined;
+    };
+  }, []);
+
   return (
     <Canvas
       orthographic={false}
@@ -22,9 +40,17 @@ export function RidgeViewport({
       dpr={[1, 2]}
       frameloop="demand"
       onCreated={({ gl }) => {
-        gl.domElement.addEventListener("webglcontextlost", onFailure, {
+        if (!mountedRef.current) return;
+        const canvas = gl.domElement;
+        const handleContextLost = () => {
+          if (mountedRef.current) onFailureRef.current();
+        };
+        canvas.addEventListener("webglcontextlost", handleContextLost, {
           once: true,
         });
+        cleanupRef.current = () => {
+          canvas.removeEventListener("webglcontextlost", handleContextLost);
+        };
         onReady();
       }}
     >

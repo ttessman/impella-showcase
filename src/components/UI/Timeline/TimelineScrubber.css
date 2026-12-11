@@ -1,7 +1,15 @@
 .timeline-scrubber {
   --timeline-tick-height: 5px;
+  max-width: 100%;
+  min-width: 0;
   color: var(--map-hud-ink);
   background: var(--map-hud);
+}
+
+@container (width < 680px) {
+  .timeline-scrubber:has(.timeline-batch-nav) .timeline-batch-nav {
+    margin-block-end: var(--space-1);
+  }
 }
 
 .timeline-scrubber ol {

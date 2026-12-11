@@ -1,9 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent, RefObject } from "react";
 import type { TimelinePreview } from "../../../hooks/useTimelineInteraction";
-import { timelineDate, timelineMonth } from "../../../utils/timeline";
+import {
+  timelineDate,
+  timelineMonth,
+  type TimelineBatch,
+} from "../../../utils/timeline";
 import { Button } from "../Button/Button";
 import type { Milestone, MilestoneEvidence } from "./Timeline";
+import { TimelineBatchNav } from "./TimelineBatchNav";
 import "./TimelineScrubber.css";
 
 type TimelineScrubberProps = {
@@ -16,6 +21,10 @@ type TimelineScrubberProps = {
   previewEvidence?: MilestoneEvidence;
   scrubPreview?: TimelinePreview;
   reduced: boolean;
+  batches?: readonly TimelineBatch[];
+  activeBatchIndex?: number;
+  onSelectBatch?: (batchIndex: number) => void;
+  onCrossBatch?: (direction: "previous" | "next") => void;
   onPreviewChange: (preview?: TimelinePreview) => void;
   onVisit: (milestoneId: string, evidenceId?: string) => void;
 };
@@ -39,6 +48,10 @@ export function TimelineScrubber({
   previewEvidence,
   scrubPreview,
   reduced,
+  batches,
+  activeBatchIndex,
+  onSelectBatch,
+  onCrossBatch,
   onPreviewChange,
   onVisit,
 }: TimelineScrubberProps) {
@@ -225,11 +238,15 @@ export function TimelineScrubber({
   }
   const previewIndex = milestones.findIndex((m) => m.id === preview?.id);
   const last = milestones.at(-1);
+  const batchIndex = activeBatchIndex ?? 0;
+  const isFirstBatch = !batches || batches.length <= 1 || batchIndex === 0;
+  const isLastBatch =
+    !batches || batches.length <= 1 || batchIndex === batches.length - 1;
   const endpoint =
     preview &&
-    (preview.id === last?.id
+    (isLastBatch && preview.id === last?.id
       ? "Latest update"
-      : previewIndex === 0
+      : isFirstBatch && previewIndex === 0
         ? "Start"
         : undefined);
   const peakTick =
@@ -246,6 +263,13 @@ export function TimelineScrubber({
         clearPreview();
       }}
     >
+      {batches && batches.length > 1 && onSelectBatch && (
+        <TimelineBatchNav
+          batches={batches}
+          activeBatchIndex={batchIndex}
+          onSelectBatch={onSelectBatch}
+        />
+      )}
       <div className="timeline-scrub-caption" aria-hidden="true">
         {!destinationId && endpoint && (
           <span className="timeline-endpoint">{endpoint}</span>
@@ -353,6 +377,30 @@ export function TimelineScrubber({
                         ([, item]) => item.change === change,
                       )?.[0],
                     });
+                    return;
+                  }
+                  if (
+                    e.key === "ArrowLeft" &&
+                    i === 0 &&
+                    onCrossBatch &&
+                    batches &&
+                    batchIndex > 0
+                  ) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onCrossBatch("previous");
+                    return;
+                  }
+                  if (
+                    e.key === "ArrowRight" &&
+                    i === milestones.length - 1 &&
+                    onCrossBatch &&
+                    batches &&
+                    batchIndex < batches.length - 1
+                  ) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onCrossBatch("next");
                     return;
                   }
                   const keys = {

@@ -12,6 +12,7 @@ type TimelineControlsProps = {
   help: ReturnType<typeof usePreviewPopover>;
   stacked: boolean;
   width: number;
+  is3D?: boolean;
   canPan: boolean;
   canCancelTravel: boolean;
   inspecting: boolean;
@@ -27,6 +28,7 @@ export function TimelineControls({
   help,
   stacked,
   width,
+  is3D = true,
   canPan,
   canCancelTravel,
   inspecting,
@@ -80,9 +82,11 @@ export function TimelineControls({
           width={width}
           title="Map options"
           actions={
-            <Button variant="secondary" disabled={!canPan} onClick={onRecenter}>
-              <Icon type="recenter-view" size={14} /> Reset view
-            </Button>
+            is3D ? (
+              <Button variant="secondary" disabled={!canPan} onClick={onRecenter}>
+                <Icon type="recenter-view" size={14} /> Reset view
+              </Button>
+            ) : undefined
           }
         >
           <h4 className="timeline-controls-title">Controls</h4>
@@ -97,7 +101,7 @@ export function TimelineControls({
               <dt><Icon type="timeline-scrubber" size={18} /> Scrub</dt>
               <dd>Drag the scrubber to preview. Release or tap a marker or tick to visit.</dd>
             </div>
-            {canPan && (
+            {is3D && canPan && (
               <>
                 <div>
                   <dt><Icon type="pan-map" size={18} /> Pan</dt>
@@ -121,7 +125,7 @@ export function TimelineControls({
 
   return (
     <div className="timeline-hud-actions">
-      {canPan && viewAdjusted && (
+      {is3D && canPan && viewAdjusted && (
         <IconButton
           label="Recenter view"
           tooltip={hasPanel || helpOpen ? false : undefined}
@@ -184,7 +188,7 @@ export function TimelineControls({
             onPointerLeave={scheduleHelpClose}
           >
             <dl aria-label="Map shortcuts">
-              {canPan && (
+              {is3D && canPan && (
                 <>
                   <dt className="timeline-mouse-gesture">Drag</dt>
                   <dd className="timeline-mouse-gesture">Pan the map</dd>

@@ -78,7 +78,7 @@
   z-index: -1;
   background:
     linear-gradient(to bottom, transparent 30%, var(--map-sky)),
-    var(--timeline-panorama) center 30% / cover;
+    var(--timeline-panorama) var(--timeline-backdrop-position, center 30%) / cover;
   opacity: var(--map-photo-opacity);
   filter: var(--map-photo-filter);
   transition:
