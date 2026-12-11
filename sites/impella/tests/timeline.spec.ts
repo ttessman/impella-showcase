@@ -49,6 +49,9 @@ test("the stacked timeline introduces the project before the first milestone vis
   );
 
   const options = map.getByRole("button", { name: "Map options" });
+  const optionsBounds = (await options.boundingBox())!;
+  expect(optionsBounds.width).toBeCloseTo(28, 0);
+  expect(optionsBounds.height).toBeCloseTo(28, 0);
   const dialog = page.getByRole("dialog", { name: "Map options" });
   const stageWidth = await timeline
     .locator(".timeline-stage")
@@ -128,6 +131,7 @@ test("the stacked timeline introduces the project before the first milestone vis
   const showChanges = timeline.getByRole("button", { name: "View 2 changes" });
   const changesBounds = (await showChanges.boundingBox())!;
   const rendererBounds = (await timeline.getByRole("button", { name: "Next · Renderer" }).boundingBox())!;
+  expect(changesBounds.height).toBeCloseTo(rendererBounds.height, 0);
   expect(changesBounds.y + changesBounds.height).toBeLessThan((await scrubber.boundingBox())!.y);
   expect(changesBounds.x + changesBounds.width).toBeLessThan(rendererBounds.x);
   await expect(showChanges).toHaveText("");
@@ -348,7 +352,7 @@ for (const theme of ["light", "dark"]) {
     const body = foundationDetails.getByRole("group", { name: "Milestone details" });
     const changesTrigger = foundationDetails.getByRole("button", { name: "View 2 changes" });
     const changes = page.getByRole("dialog", { name: "Foundation changes" });
-    await expect(changesTrigger).toHaveText("2 changes");
+    await expect(changesTrigger).toHaveText("");
     await expect(body.getByText("Load screen translations during startup.")).toHaveCount(0);
     await changesTrigger.hover();
     await expect(changes).toBeHidden();
@@ -781,4 +785,94 @@ test("scrubbing previews change copy in the heading and visiting clears it", asy
     await expect(details.locator("h3")).toHaveText("Renderer");
     await expect(subhead).toHaveCount(0);
   }
+});
+
+test("case study page mounts the authored timeline below production screenshots on demand", async ({
+  page,
+}, info) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const errors: string[] = [];
+  const lazyChunks: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  page.on("request", (request) => {
+    if (/RidgeViewport-.*\.js/.test(request.url()))
+      lazyChunks.push(request.url());
+  });
+  await page.goto("./");
+  const section = page.locator("#product");
+  const timeline = section.locator('#impella-timeline[data-bundle-name="timeline"]');
+  await expect(timeline).toBeAttached();
+  expect(lazyChunks).toEqual([]);
+
+  const gallery = section.locator(".product-gallery");
+  const galleryBox = (await gallery.boundingBox())!;
+  const timelineBox = (await timeline.boundingBox())!;
+  expect(timelineBox.y).toBeGreaterThan(galleryBox.y + galleryBox.height);
+
+  await timeline.scrollIntoViewIfNeeded();
+  await expect(timeline.locator(".timeline-canvas canvas")).toBeVisible();
+  expect(lazyChunks.length).toBeGreaterThan(0);
+
+  // Scrolling away unmounts R3F <Canvas>; returning must remount 3D without falling back to ScrubberScene.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(timeline.locator(".timeline-canvas canvas")).toHaveCount(0);
+  await timeline.scrollIntoViewIfNeeded();
+  await expect(timeline).toHaveAttribute("data-scene", "ridge");
+  await expect(timeline).toHaveAttribute("data-scene-kind", "3d");
+  await expect(timeline.locator(".timeline-canvas canvas")).toBeVisible();
+  await expect(timeline.locator(".scrubber-scene")).toHaveCount(0);
+
+  if (info.project.name === "mobile") {
+    expect((await timeline.boundingBox())!.width).toBeCloseTo(
+      page.viewportSize()!.width,
+      1,
+    );
+    await timeline.getByRole("button", { name: "Map options" }).click();
+    const mapDialog = page.getByRole("dialog", { name: "Map options" });
+    await expect(mapDialog.getByText("Pan", { exact: true })).toBeVisible();
+    await expect(mapDialog.getByText("Rotate", { exact: true })).toBeVisible();
+    await expect(mapDialog.getByText("Zoom", { exact: true })).toBeVisible();
+    await expect(mapDialog.getByRole("button", { name: "Reset view" })).toBeVisible();
+    const closeMap = mapDialog.getByRole("button", { name: "Close map options" });
+    await expect(closeMap).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(closeMap).toHaveCSS("border-top-width", "0px");
+    await expect(closeMap).toHaveCSS("width", "28px");
+    await closeMap.click();
+    await expect(mapDialog).toBeHidden();
+    await timeline.getByRole("button", { name: "Explore the project" }).click();
+    await expect(
+      timeline.locator('.milestone-viewer[data-bundle-name="milestone"]'),
+    ).toBeVisible();
+    await timeline
+      .getByRole("button", { name: "Return to project history" })
+      .click();
+  } else {
+    await timeline.getByRole("button", { name: /^Handoff,/ }).click();
+    const viewer = timeline.locator(
+      '.milestone-viewer[data-bundle-name="milestone"]',
+    );
+    await expect(viewer.getByRole("heading", { name: "Handoff" })).toBeVisible();
+    await timeline.getByRole("button", { name: "View 3 changes" }).click();
+    await expect(
+      timeline.getByText(
+        "Document article, collection, landing screen and checklist authoring patterns.",
+      ),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await timeline
+      .getByRole("button", { name: "Return to project history" })
+      .click();
+  }
+  await timeline.screenshot({
+    path: `test-results/${info.project.name}-impella-timeline.png`,
+  });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  expect(errors).toEqual([]);
 });

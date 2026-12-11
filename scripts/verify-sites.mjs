@@ -42,6 +42,11 @@ try {
       if (node.bundle === "media") sources.push(node.metadata.src);
       if (node.bundle === "hero" && node.metadata.background)
         sources.push(node.metadata.background.src);
+      if (node.bundle === "timeline" && node.metadata.backdrop)
+        sources.push(node.metadata.backdrop.src);
+      if (node.bundle === "milestone" && node.metadata.media) {
+        for (const item of node.metadata.media) sources.push(item.src);
+      }
       if (node.bundle === "button" && node.metadata.href.startsWith("/assets/"))
         sources.push(node.metadata.href);
     });
@@ -66,10 +71,68 @@ try {
         () => parseSiteDocument({ ...definition, page: crossed }),
         /another site/,
       );
+      const crossedBackdrop = JSON.parse(JSON.stringify(definition.page));
+      walkContent(crossedBackdrop, (node) => {
+        if (node.bundle === "timeline")
+          node.metadata.backdrop = { src: "/assets/sites/other/backdrop.png" };
+      });
+      assert.throws(
+        () => parseSiteDocument({ ...definition, page: crossedBackdrop }),
+        /another site/,
+      );
+      const crossedMilestoneMedia = JSON.parse(JSON.stringify(definition.page));
+      walkContent(crossedMilestoneMedia, (node) => {
+        if (node.bundle === "milestone") {
+          node.metadata.media = [
+            {
+              id: `crossed-media-${node.id}`,
+              src: "/assets/sites/other/leak.png",
+              alt: "Foreign asset",
+              title: "Foreign asset",
+              width: 100,
+              height: 100,
+            },
+          ];
+        }
+      });
+      assert.throws(
+        () => parseSiteDocument({ ...definition, page: crossedMilestoneMedia }),
+        /another site/,
+      );
       assert.throws(
         () =>
           parseSiteDocument({ ...definition, bundles: { page: () => null } }),
         /cannot replace/,
+      );
+      assert.throws(
+        () =>
+          parseSiteDocument({
+            ...definition,
+            timelinePresets: { scenes: { ridge: () => null } },
+          }),
+        /cannot replace/,
+      );
+      assert.throws(
+        () =>
+          parseSiteDocument({
+            ...definition,
+            timelinePresets: { scenes: { scrubber: () => null } },
+          }),
+        /cannot replace/,
+      );
+      assert.throws(
+        () =>
+          parseSiteDocument({
+            ...definition,
+            timelinePresets: { markers: { diamond: () => null } },
+          }),
+        /cannot replace/,
+      );
+    }
+    if (site.id === "fixture") {
+      assert.throws(
+        () => parseSiteDocument({ ...definition, timelinePresets: undefined }),
+        /unsupported timeline scene preset/,
       );
     }
     assert.equal(
@@ -106,14 +169,36 @@ try {
         !scripts.join("\n").includes("Reset layout"),
         "Fixture includes Content Studio code",
       );
+      const entryScripts = await Promise.all(
+        builtFiles
+          .filter((path) => path.endsWith(".js") && !path.includes("RidgeViewport"))
+          .map((path) => readFile(path, "utf8")),
+      );
+      assert(
+        !entryScripts.join("\n").includes("WebGLRenderer"),
+        "Fixture entry JS bundles three WebGLRenderer",
+      );
+      assert(
+        !html.includes("RidgeViewport"),
+        "Fixture HTML preloads RidgeViewport",
+      );
       const styles = await Promise.all(
         builtFiles
           .filter((path) => path.endsWith(".css"))
           .map((path) => readFile(path, "utf8")),
       );
+      const css = styles.join("\n");
       assert(
-        !styles.join("\n").includes(".studio-toolbar"),
+        !css.includes(".studio-toolbar"),
         "Fixture includes Content Studio CSS",
+      );
+      assert(
+        /\[data-site=["']?fixture["']?\]/.test(css) && css.includes("--map-sky"),
+        "Fixture CSS is missing custom --map-* theme recipe",
+      );
+      assert(
+        css.includes(".field-track-scene"),
+        "Fixture CSS is missing .field-track-scene rules",
       );
       assert(!html.includes("Impella"));
     }

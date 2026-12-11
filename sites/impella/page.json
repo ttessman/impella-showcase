@@ -3331,6 +3331,399 @@
                   "content": "Reviewed October 19, 2026. Listings describe the broader product, not individual ownership."
                 }
               ]
+            },
+            {
+              "id": "impella-timeline",
+              "bundle": "timeline",
+              "metadata": {
+                "title": "Development timeline",
+                "project_label": "Impella",
+                "introduction_title": "See how Impella took shape",
+                "introduction": "Follow the native app from its first commit to the 3.3.2 release merge.",
+                "sources": [
+                  {
+                    "id": "native",
+                    "label": "Native application"
+                  }
+                ]
+              },
+              "content": [
+                {
+                  "id": "repository-opened",
+                  "bundle": "milestone",
+                  "metadata": {
+                    "label": "Repository opened",
+                    "title": "Open the native application repository",
+                    "start": "2022-06",
+                    "end": "2022-06",
+                    "outcome": "Work on the native application began with its first recorded commit on June 9.",
+                    "evidence": []
+                  },
+                  "content": []
+                },
+                {
+                  "id": "foundation",
+                  "bundle": "milestone",
+                  "metadata": {
+                    "label": "Foundation",
+                    "title": "Establish the native foundation",
+                    "start": "2022-08",
+                    "end": "2022-09",
+                    "outcome": "Navigation, local state and translations formed the first native screens.",
+                    "contribution": {
+                      "statement": "I developed shared styling, headers and early screen interfaces.",
+                      "support": "Contributor account in the portfolio case study."
+                    },
+                    "evidence": [
+                      {
+                        "id": "typed-navigation",
+                        "date": "2022-08-19",
+                        "source_id": "native",
+                        "summary": "Add static checks for navigation and app state."
+                      },
+                      {
+                        "id": "startup-translations",
+                        "date": "2022-09-17",
+                        "source_id": "native",
+                        "summary": "Load screen translations during startup.",
+                        "personal_contribution": true
+                      }
+                    ]
+                  },
+                  "content": []
+                },
+                {
+                  "id": "content",
+                  "bundle": "milestone",
+                  "metadata": {
+                    "label": "Renderer",
+                    "title": "Turn authored content into native screens",
+                    "start": "2022-09",
+                    "end": "2022-10",
+                    "outcome": "Authors could compose native articles from text, media, checklists and references.",
+                    "contribution": {
+                      "statement": "I proposed and built the content renderer, article bundles and checklist interfaces.",
+                      "support": "Contributor account in the portfolio case study."
+                    },
+                    "evidence": [
+                      {
+                        "id": "article-state",
+                        "date": "2022-09-23",
+                        "source_id": "native",
+                        "summary": "Connect article rendering to CMS content in app state.",
+                        "personal_contribution": true
+                      },
+                      {
+                        "id": "checklist-tests",
+                        "date": "2022-10-25",
+                        "source_id": "native",
+                        "summary": "Test checklist options and reference blocks.",
+                        "personal_contribution": true
+                      },
+                      {
+                        "id": "checklist-scroll",
+                        "date": "2022-10-27",
+                        "source_id": "native",
+                        "summary": "Scroll to the relevant checklist element.",
+                        "personal_contribution": true
+                      }
+                    ],
+                    "media": [
+                      {
+                        "id": "media-renderer-article",
+                        "src": "/assets/sites/impella/production/apple-article.webp",
+                        "alt": "Representative Impella mobile screenshot showing a structured article screen with actions, media thumbnail, and formatted copy.",
+                        "title": "Rendered article screen",
+                        "width": 460,
+                        "height": 996,
+                        "caption": "Representative production screen capture illustrating structured article actions and formatted blocks (capture date and version not recorded).",
+                        "device": "mobile",
+                        "capture_scope": "representative",
+                        "dialog_size": "small",
+                        "evidence_id": "article-state"
+                      },
+                      {
+                        "id": "media-renderer-checklist",
+                        "src": "/assets/sites/impella/production/apple-checklist.webp",
+                        "alt": "Representative Impella mobile screenshot showing collapsible question groups and selection options in a checklist.",
+                        "title": "Interactive checklist flow",
+                        "width": 460,
+                        "height": 996,
+                        "caption": "Representative checklist screen capture illustrating accordion groups and interactive selection controls.",
+                        "device": "mobile",
+                        "capture_scope": "representative",
+                        "dialog_size": "small",
+                        "evidence_id": "checklist-tests"
+                      },
+                      {
+                        "id": "media-renderer-references",
+                        "src": "/assets/sites/impella/production/references.png",
+                        "alt": "Representative Impella mobile screenshot showing an expanded references accordion at the bottom of an article.",
+                        "title": "Expandable article references",
+                        "width": 1260,
+                        "height": 2736,
+                        "caption": "Representative capture of expandable reference entries rendered alongside article content.",
+                        "device": "mobile",
+                        "capture_scope": "representative",
+                        "dialog_size": "small",
+                        "evidence_id": "checklist-tests"
+                      }
+                    ]
+                  },
+                  "content": []
+                },
+                {
+                  "id": "access",
+                  "bundle": "milestone",
+                  "metadata": {
+                    "label": "Employee sign-in",
+                    "title": "Employee sign-in",
+                    "start": "2022-09",
+                    "end": "2023-02",
+                    "outcome": "Employees could sign in through Okta and return to the app.",
+                    "contribution": {
+                      "statement": "I implemented the Okta employee sign-in frontend. Tenant configuration was handled separately.",
+                      "support": "Contributor account in the portfolio case study."
+                    },
+                    "evidence": [
+                      {
+                        "id": "employee-startup",
+                        "date": "2022-11-30",
+                        "source_id": "native",
+                        "summary": "Initialize Okta during app startup"
+                      },
+                      {
+                        "id": "employee-fields",
+                        "date": "2023-02-02",
+                        "source_id": "native",
+                        "summary": "Adapt account fields for employee sign-in",
+                        "personal_contribution": true
+                      },
+                      {
+                        "id": "provider-return",
+                        "date": "2023-02-09",
+                        "source_id": "native",
+                        "summary": "Distinguish provider redirects on return to the app"
+                      }
+                    ]
+                  },
+                  "content": []
+                },
+                {
+                  "id": "workflow",
+                  "bundle": "milestone",
+                  "metadata": {
+                    "label": "Reading and tools",
+                    "title": "Connect reading, tools and return visits",
+                    "start": "2022-10",
+                    "end": "2022-12",
+                    "outcome": "Readers could save resources and reopen downloaded content.",
+                    "contribution": {
+                      "statement": "I implemented shared favorites behavior and PDF viewing, and contributed tool-interface and media refinements.",
+                      "support": "Contributor account in the portfolio case study."
+                    },
+                    "evidence": [
+                      {
+                        "id": "favorites-list",
+                        "date": "2022-10-28",
+                        "source_id": "native",
+                        "summary": "Refine the saved favorites list."
+                      },
+                      {
+                        "id": "shared-favorites",
+                        "date": "2022-12-13",
+                        "source_id": "native",
+                        "summary": "Share the favorites control across articles, calculators and checklists.",
+                        "personal_contribution": true
+                      }
+                    ],
+                    "media": [
+                      {
+                        "id": "media-workflow-calculator",
+                        "src": "/assets/sites/impella/production/calculator.png",
+                        "alt": "Representative Impella mobile screenshot showing structured inputs on a clinical calculator screen.",
+                        "title": "Clinical calculator inputs",
+                        "width": 1260,
+                        "height": 2736,
+                        "caption": "Representative capture of shared calculator input controls connected to interactive tool screens.",
+                        "device": "mobile",
+                        "capture_scope": "representative",
+                        "dialog_size": "small",
+                        "evidence_id": "shared-favorites"
+                      },
+                      {
+                        "id": "media-workflow-related",
+                        "src": "/assets/sites/impella/production/related.png",
+                        "alt": "Representative Impella mobile screenshot showing related resource cards beneath an article.",
+                        "title": "Related content cards",
+                        "width": 1260,
+                        "height": 2736,
+                        "caption": "Representative capture illustrating linked related cards used for cross-navigation between resources.",
+                        "device": "mobile",
+                        "capture_scope": "representative",
+                        "dialog_size": "small",
+                        "evidence_id": "favorites-list"
+                      }
+                    ]
+                  },
+                  "content": []
+                },
+                {
+                  "id": "discovery",
+                  "bundle": "milestone",
+                  "metadata": {
+                    "label": "Discovery",
+                    "title": "Create different ways into shared resources",
+                    "start": "2022-11",
+                    "end": "2023-01",
+                    "outcome": "Authors could choose Home tiles and tabs for each audience.",
+                    "contribution": {
+                      "statement": "I built collection rendering, Home tile selection, search interfaces and targeting refinements.",
+                      "support": "Contributor account in the portfolio case study."
+                    },
+                    "evidence": [
+                      {
+                        "id": "collection-scroll",
+                        "date": "2022-11-04",
+                        "source_id": "native",
+                        "summary": "Support continuous scrolling through a collection.",
+                        "personal_contribution": true
+                      },
+                      {
+                        "id": "home-tiles",
+                        "date": "2022-11-08",
+                        "source_id": "native",
+                        "summary": "Populate Home collection tiles from authored content.",
+                        "personal_contribution": true
+                      },
+                      {
+                        "id": "collection-nav",
+                        "date": "2022-11-11",
+                        "source_id": "native",
+                        "summary": "Connect a bottom navigation destination to a collection.",
+                        "personal_contribution": true
+                      }
+                    ],
+                    "media": [
+                      {
+                        "id": "media-discovery-home",
+                        "src": "/assets/sites/impella/production/home.png",
+                        "alt": "Representative Impella mobile screenshot showing the Home landing grid of featured tiles and saved favorites.",
+                        "title": "Home screen collection tiles",
+                        "width": 1260,
+                        "height": 2736,
+                        "caption": "Representative Home landing grid capture showing authored collection tiles and favorites access.",
+                        "device": "mobile",
+                        "capture_scope": "representative",
+                        "dialog_size": "small",
+                        "evidence_id": "home-tiles"
+                      },
+                      {
+                        "id": "media-discovery-browse",
+                        "src": "/assets/sites/impella/production/browse.png",
+                        "alt": "Representative Impella mobile screenshot showing categorized Browse collection cards and video thumbnails.",
+                        "title": "Collection browse screen",
+                        "width": 1260,
+                        "height": 2736,
+                        "caption": "Representative Browse collection capture illustrating grouped navigation across authored topics.",
+                        "device": "mobile",
+                        "capture_scope": "representative",
+                        "dialog_size": "small",
+                        "evidence_id": "collection-scroll"
+                      }
+                    ]
+                  },
+                  "content": []
+                },
+                {
+                  "id": "handoff",
+                  "bundle": "milestone",
+                  "metadata": {
+                    "label": "Handoff",
+                    "title": "Refine the experience and document the system",
+                    "start": "2023-02",
+                    "end": "2023-03",
+                    "outcome": "The team refined platform behavior and documented the system for handoff.",
+                    "contribution": {
+                      "statement": "I documented the content architecture and authoring patterns, alongside frontend fixes and tests.",
+                      "support": "Contributor account in the portfolio case study."
+                    },
+                    "evidence": [
+                      {
+                        "id": "authoring-docs",
+                        "date": "2023-02-27",
+                        "source_id": "native",
+                        "summary": "Document article, collection, landing screen and checklist authoring patterns.",
+                        "personal_contribution": true
+                      },
+                      {
+                        "id": "docs-cleanup",
+                        "date": "2023-02-27",
+                        "source_id": "native",
+                        "summary": "Revise project documentation for handoff."
+                      },
+                      {
+                        "id": "card-docs",
+                        "date": "2023-03-01",
+                        "source_id": "native",
+                        "summary": "Document the card component."
+                      }
+                    ],
+                    "media": [
+                      {
+                        "id": "media-handoff-diagram",
+                        "src": "/assets/sites/impella/documentation/article_diagram_screenshot.png",
+                        "alt": "Explicitly approved original documentation diagram mapping CMS article sections and authoring bundles to native screens.",
+                        "title": "Approved article layout diagram",
+                        "width": 1980,
+                        "height": 7240,
+                        "caption": "Specifically approved original documentation diagram retained from the handoff architecture docs.",
+                        "device": "document",
+                        "capture_scope": "representative",
+                        "dialog_size": "large",
+                        "provenance": "approved-original-documentation",
+                        "evidence_id": "authoring-docs"
+                      }
+                    ]
+                  },
+                  "content": []
+                },
+                {
+                  "id": "release-3-3-2",
+                  "bundle": "milestone",
+                  "metadata": {
+                    "label": "Release 3.3.2",
+                    "title": "Merge the 3.3.2 release",
+                    "start": "2023-04",
+                    "end": "2023-04",
+                    "outcome": "The team merged release 3.3.2 on April 10, the last update in the reviewed native application history.",
+                    "evidence": [
+                      {
+                        "id": "release-merge",
+                        "date": "2023-04-10",
+                        "source_id": "native",
+                        "summary": "Merge the release branch back into development."
+                      }
+                    ],
+                    "media": [
+                      {
+                        "id": "media-release-store",
+                        "src": "/assets/sites/impella/production/apple-home.webp",
+                        "alt": "Representative App Store listing screenshot showing the published Home landing tiles and favorites entry.",
+                        "title": "App Store Home preview",
+                        "width": 460,
+                        "height": 996,
+                        "caption": "User-supplied public App Store screenshot included as a representative release visual (does not establish exact 3.3.2 UI parity).",
+                        "device": "mobile",
+                        "capture_scope": "representative",
+                        "dialog_size": "small",
+                        "evidence_id": "release-merge"
+                      }
+                    ]
+                  },
+                  "content": []
+                }
+              ]
             }
           ]
         },

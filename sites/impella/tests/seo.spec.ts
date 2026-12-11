@@ -14,6 +14,9 @@ test("built HTML and plain-text companions explain original ownership before Jav
   expect(html).toContain("favorites and their local app state");
   expect(html).toContain("Clinical tools within the same mobile experience.");
   expect(html).toContain("Content studio · independent reconstruction");
+  expect(html).toContain("Development timeline");
+  expect(html).toContain("Open the native application repository");
+  expect(html).toContain("Merge the 3.3.2 release");
   expect(html).not.toContain('<div id="root"></div>');
   const structured = html.match(
     /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
@@ -41,6 +44,11 @@ test("built HTML and plain-text companions explain original ownership before Jav
       expect(text).toContain("favorites");
       expect(text).toContain("Original project contribution");
       expect(text).toContain("Generic recursive sections are a demo extension");
+      expect(text).toContain("Development timeline");
+      expect(text).toContain("Establish the native foundation (Aug 2022 – Sep 2022)");
+      expect(text).toContain(
+        "Document article, collection, landing screen and checklist authoring patterns.",
+      );
     }
     if (path === "robots.txt") expect(text).not.toContain("Sitemap:");
   }
@@ -69,6 +77,17 @@ test("case study remains readable without JavaScript", async ({
   ).toBeDisabled();
   await expect(page.locator("#tools")).toContainText("Enable JavaScript");
   await expect(page.locator("footer .public-evidence")).toBeAttached();
+  await expect(page.locator("#impella-timeline")).toContainText(
+    "Repository opened",
+  );
+  await expect(page.locator("#impella-timeline")).toContainText(
+    "Release 3.3.2",
+  );
+  await expect(
+    page.getByRole("article", {
+      name: "Open the native application repository",
+    }),
+  ).toBeVisible();
   await page.getByRole("link", { name: "Explore the content studio" }).click();
   await expect(page).toHaveURL(/#playground$/);
   await expect(page.locator(".studio-summary")).toBeVisible();
